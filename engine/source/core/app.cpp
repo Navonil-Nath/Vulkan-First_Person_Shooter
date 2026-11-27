@@ -63,7 +63,7 @@ void App::RecordSkyboxSecondaryBuffer(VkCommandBuffer skyboxBuffer,const VkComma
     VkDeviceSize vertex_offsets[]={0};
     vkCmdBindVertexBuffers(skyboxBuffer,0,1,vertexBuffers,vertex_offsets);
     vkCmdBindIndexBuffer(skyboxBuffer,m_cube_Index_Buffer->getIndexBuffer(),0,VK_INDEX_TYPE_UINT32);
-    vkCmdBindPipeline(skyboxBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,cube_pipeline->get());
+    vkCmdBindPipeline(skyboxBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,skybox_pipeline->get());
     vkCmdDrawIndexed(skyboxBuffer,m_cube_Index_Buffer->getIndex_Count(),1,0,0,0);
     
     vkEndCommandBuffer(skyboxBuffer);
@@ -103,7 +103,7 @@ void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
     inheritanceInfo.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_INHERITANCE_INFO;
     inheritanceInfo.renderPass=m_renderPass->get();
     inheritanceInfo.subpass=0; //start from the very first mentioned subpass
-    inheritanceInfo.framebuffer=m_frambuffer_handle->get()[current_frame];
+    inheritanceInfo.framebuffer=m_frambuffer_handle->get()[imageIndex];
 
 
     //getting the handles to the secondary command buffers

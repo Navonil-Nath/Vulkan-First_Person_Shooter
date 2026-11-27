@@ -41,6 +41,7 @@ set(SOURCES
 "./texture/TextureImages.cpp"
 "./texture/makeimages_and_views.cpp"
 "./Camera/camera.cpp"
+"./vendor/tinygltf_impl.cpp"
 
 
 )
@@ -54,6 +55,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "${glm_SOURCE_DIR}/glm"
     "${glm_SOURCE_DIR}/ext"
     "${glm_SOURCE_DIR}/gtc"
+    "${tinygltf_SOURCE_DIR}"
     "./core"
     "./Tests"
     "./UI"

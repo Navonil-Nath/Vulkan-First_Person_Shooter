@@ -26,6 +26,12 @@ FetchContent_Declare(
     GIT_TAG 1.0.3
 )
 FetchContent_MakeAvailable(glm)
+FetchContent_Declare(
+    tinygltf
+    GIT_REPOSITORY https://github.com/syoyo/tinygltf.git
+    GIT_TAG v2.9.3
+)
+FetchContent_MakeAvailable(tinygltf)
 
 add_subdirectory("./engine/source")
 #add_subdirectory("./engine/shaders")
