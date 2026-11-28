@@ -42,11 +42,12 @@ class Camera{
         float fview{60.0f}; //or 60 degrees this determines the angle of the frustum through the camera and hence the field of view
         //--jump movements--------------
         float groundEyeHeight{0.0f}; //this will be equal to the y-coordinate of the postion we pass in the app.cpp
-        float maxCellingHeight{3.0f};
+        float maxCellingHeight{4.9f};
         float verticalVelocity{0.0f}; //keeping its initial value 0 bcs we will be using and modifying it often in the program
         float jumpVelocity{4.3f};
-        float gravity{9.8f};
+        float gravity{4.8f};
         bool isGrounded{true};
+        //bool isjumped{false};
         bool isFirstFrame=true; //this is ext imp to avoid dangling camera this tells the gpu that theis is the first frame and hence the current position of the camera is 0 no matter
         //where the cursor is on the screen when the application/engine boots
         double last_mouse_posX{0.0}; //when the mouse is moved to a different pos on the screen these two values holds its last x,y values nesessary to update the view and projection matrice for the new frame

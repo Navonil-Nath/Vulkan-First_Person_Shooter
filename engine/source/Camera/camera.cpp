@@ -34,6 +34,7 @@ glm::mat4 Camera::getProjectionMatrice(float aspectRatio){
 }
 
 void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input from the user and updates the matrices accordinglly
+   
     if(glfwGetKey(window,GLFW_KEY_ESCAPE)==GLFW_PRESS){
         glfwSetWindowShouldClose(window,GLFW_TRUE);  //the window and application should close upon pressing esc
         return;
@@ -55,7 +56,7 @@ void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input 
 
     //after the first frame calculating the offsets of the cursor position to move the camera view
     float offsetX=static_cast<float>(currentMouseX-last_mouse_posX)*mouseSensitivity;
-    float offsetY=static_cast<float>(currentMouseY-last_mouse_posY)*mouseSensitivity;
+    float offsetY=static_cast<float>(last_mouse_posY-currentMouseY)*mouseSensitivity;
 
     //updating the last positions of the cursor for the next frame
     last_mouse_posX=currentMouseX;
@@ -87,29 +88,48 @@ void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input 
     //jump
     if(glfwGetKey(window,GLFW_KEY_SPACE)==GLFW_PRESS && isGrounded){
         verticalVelocity=jumpVelocity;
-        //isGrounded is still true here....
-        //now simce the spce ispressed we need to update the position
-        m_position+=verticalVelocity*deltaTime;
-        //now update the vertical velocity for the next frame
-        //we want the fall acoording to the gravity varibale we set
-        verticalVelocity-=gravity*deltaTime; //this will pull the m_position down
 
+        isGrounded=false; //for the next frame as well
+ 
+        
+        
+        /** 
         //now since the space is presse and the position is updated we need to check if the position passed the celling height
         if(m_position.y>=maxCellingHeight){
             m_position.y=maxCellingHeight;
             isGrounded=false;
-        }      
-    }
+        }
+        if(isGrounded==false){
+            m_position.y+=verticalVelocity*deltaTime;
+            if(m_position.y<=groundEyeHeight){
+                m_position.y=groundEyeHeight;
+                //sset the vertical velocity to be 0 for the next frame
+                verticalVelocity=0.0f;
+                isGrounded=true;
+
+            }
+        } */      
+    } //if space pressed
+
     if(isGrounded==false){
-        m_position+=verticalVelocity*deltaTime;
-        if(m_position.y<=groundEyeHeight){
-            m_position.y=groundEyeHeight;
-            //sset the vertical velocity to be 0 for the next frame
-            verticalVelocity=0.0f;
-            isGrounded=true;
+        m_position.y+=verticalVelocity*deltaTime;
+        verticalVelocity-=gravity*deltaTime; //for the next frame when the space is released;
+      
+        
+    
+
+        if(m_position.y>=maxCellingHeight){
+            m_position.y=maxCellingHeight;
 
         }
+        if(m_position.y<groundEyeHeight){
+            m_position.y=groundEyeHeight;
+            isGrounded=true;
+        }
+              
     }
+
+
     
     /**   ----------------------------old Code---------------------------------------------------
     glm::vec3 Front_Vector=getFront();
