@@ -31,15 +31,22 @@ class Camera{
 
 
     private:
-        glm::vec3 m_position{0.0f,0.0f,0.0f}; //it is the current position of the camera in a particular frame at the start of the aplication it is at 0
+        glm::vec3 m_position{0.0f,0.0f,0.0f}; //initial position initialisation
         float yaw{-90.0f}; //in the standard coordinate systeam the yaw represents the horizontal movement and the pitch represents the vertical upand down movement along a fixed origin
         //the yaw value of -90.f ensures that the camera faces straight to the -z axis which is +z axis accrd to the vulkan coordinate systeam
         float pitch{0.0f};
         //a pitch value of 0.0f ensures that the camera sits right at the origin when the frame starts
         float movementSpeed{3.5f}; //the pace at which the camera covers distance upon each leap
+        float sprintSpeed{6.7f};
         float mouseSensitivity{0.1f}; //this is a value which determines how quick we can rotate the camera
         float fview{60.0f}; //or 60 degrees this determines the angle of the frustum through the camera and hence the field of view
-
+        //--jump movements--------------
+        float groundEyeHeight{0.0f}; //this will be equal to the y-coordinate of the postion we pass in the app.cpp
+        float maxCellingHeight{3.0f};
+        float verticalVelocity{0.0f}; //keeping its initial value 0 bcs we will be using and modifying it often in the program
+        float jumpVelocity{4.3f};
+        float gravity{9.8f};
+        bool isGrounded{true};
         bool isFirstFrame=true; //this is ext imp to avoid dangling camera this tells the gpu that theis is the first frame and hence the current position of the camera is 0 no matter
         //where the cursor is on the screen when the application/engine boots
         double last_mouse_posX{0.0}; //when the mouse is moved to a different pos on the screen these two values holds its last x,y values nesessary to update the view and projection matrice for the new frame

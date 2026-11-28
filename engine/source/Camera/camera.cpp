@@ -2,7 +2,7 @@
 #include<algorithm>
 #include<cmath>
 
-Camera::Camera(glm::vec3 cameraPosition):m_position(cameraPosition){};
+Camera::Camera(glm::vec3 cameraPosition):m_position(cameraPosition),groundEyeHeight(cameraPosition.y){};
 
 glm::vec3 Camera::getFront(){
     glm::vec3 front{};
@@ -34,6 +34,84 @@ glm::mat4 Camera::getProjectionMatrice(float aspectRatio){
 }
 
 void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input from the user and updates the matrices accordinglly
+    if(glfwGetKey(window,GLFW_KEY_ESCAPE)==GLFW_PRESS){
+        glfwSetWindowShouldClose(window,GLFW_TRUE);  //the window and application should close upon pressing esc
+        return;
+    }
+    //i will make the window go cursor free so that we can rotate around freelly 
+    glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_DISABLED); 
+    
+    double currentMouseX=0.0f;
+    double currentMouseY=0.0f;
+    //getting the current mouse coordinates
+    glfwGetCursorPos(window,&currentMouseX,&currentMouseY);
+
+    //checking if it is the first frame?
+    if(isFirstFrame){
+        last_mouse_posX=currentMouseX;
+        last_mouse_posY=currentMouseY;
+        isFirstFrame=false;
+    }
+
+    //after the first frame calculating the offsets of the cursor position to move the camera view
+    float offsetX=static_cast<float>(currentMouseX-last_mouse_posX)*mouseSensitivity;
+    float offsetY=static_cast<float>(currentMouseY-last_mouse_posY)*mouseSensitivity;
+
+    //updating the last positions of the cursor for the next frame
+    last_mouse_posX=currentMouseX;
+    last_mouse_posY=currentMouseY;
+
+
+    //based on the next new cursor position we need to calcuate the new yaw and pitch
+    yaw+=offsetX;
+    pitch=std::clamp(pitch+offsetY,-89.0f,89.0f); //clamping so that the camera stays within the limited +y -y rotation
+    
+    //now we need to get the front vector<ie  the vector along which the camera is currentlly looking>
+    glm::vec3 front_vector=getFront();
+    //now the front vector is in the 3d space but out camera moves along in the 2d space so for the translation part 
+    //for this we will take the x and z component of the front vector while keeping the y component 0,0
+    glm::vec3 flat_Vector=glm::normalize(glm::vec3(front_vector.x,0.0f,front_vector.z));
+    //calculating the right vector from the global up vector and the right vector
+    glm::vec3 right_vector=glm::normalize(glm::cross(flat_Vector,globalUp));
+
+
+    bool shouldSprint=(glfwGetKey(window,GLFW_KEY_LEFT_SHIFT)==GLFW_PRESS) || glfwGetKey(window,GLFW_KEY_RIGHT_SHIFT)==GLFW_PRESS;
+    float speed=shouldSprint?sprintSpeed:movementSpeed;
+    float sync_speed=speed*deltaTime;
+    
+    if(glfwGetKey(window,GLFW_KEY_W)==GLFW_PRESS)m_position+=flat_Vector*sync_speed; 
+    if(glfwGetKey(window,GLFW_KEY_S)==GLFW_PRESS)m_position-=flat_Vector*sync_speed; 
+    if(glfwGetKey(window,GLFW_KEY_D)==GLFW_PRESS)m_position+=right_vector*sync_speed; 
+    if(glfwGetKey(window,GLFW_KEY_A)==GLFW_PRESS)m_position-=right_vector*sync_speed; 
+  
+    //jump
+    if(glfwGetKey(window,GLFW_KEY_SPACE)==GLFW_PRESS && isGrounded){
+        verticalVelocity=jumpVelocity;
+        //isGrounded is still true here....
+        //now simce the spce ispressed we need to update the position
+        m_position+=verticalVelocity*deltaTime;
+        //now update the vertical velocity for the next frame
+        //we want the fall acoording to the gravity varibale we set
+        verticalVelocity-=gravity*deltaTime; //this will pull the m_position down
+
+        //now since the space is presse and the position is updated we need to check if the position passed the celling height
+        if(m_position.y>=maxCellingHeight){
+            m_position.y=maxCellingHeight;
+            isGrounded=false;
+        }      
+    }
+    if(isGrounded==false){
+        m_position+=verticalVelocity*deltaTime;
+        if(m_position.y<=groundEyeHeight){
+            m_position.y=groundEyeHeight;
+            //sset the vertical velocity to be 0 for the next frame
+            verticalVelocity=0.0f;
+            isGrounded=true;
+
+        }
+    }
+    
+    /**   ----------------------------old Code---------------------------------------------------
     glm::vec3 Front_Vector=getFront();
     glm::vec3 right=glm::normalize(glm::cross(Front_Vector,globalUp)); //cross producr of the front vector and the globalUp vector
     //not that here the globalUp is the unoversal vector always pointiing to the +y axis
@@ -80,7 +158,8 @@ void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input 
     }
     else{
         //if the right button is not clicked
-        glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_NORMAL);
+        glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_NORMAL);   
         isFirstFrame=true; 
     }
+    ---------------------------------------------------------------------------------------------**/
 }
