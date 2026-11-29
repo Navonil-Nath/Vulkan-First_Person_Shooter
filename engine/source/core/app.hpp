@@ -47,6 +47,7 @@
 #include"camera.hpp"
 #include"graphicsPipeline.hpp"
 #include<future>//we will use the future c++ library to assign tasks to the worker threads
+#include"modelLoader.hpp"
 
 
 
@@ -81,8 +82,12 @@ class App{
         std::unique_ptr<RenderPass>m_renderPass;
         std::unique_ptr<FrameBuffer>m_frambuffer_handle;
         std::unique_ptr<CommandBuffer>m_command_handle;  //--->main thread buffer handle
-        std::unique_ptr<CommandBuffer>m_cube_secondary_cmdbuffer_handle;
-        std::unique_ptr<CommandBuffer>m_skybox_secondary_cmdbuffer_handle;
+        std::unique_ptr<CommandBuffer>m_cube_secondary_cmdbuffer_handle; //will be rocorded by the worker thread for the cubebuffer and textures and draw
+        std::unique_ptr<CommandBuffer>m_skybox_secondary_cmdbuffer_handle; //will be recorded by the worker thread for the skyboxbuffer and textures and draw
+        std::unique_ptr<CommandBuffer>m_enemy_model_secondary_cmdbuffer_handle;
+        std::unique_ptr<CommandBuffer>m_backrooms_secondary_cmdbuffer_handle;
+        std::unique_ptr<CommandBuffer>m_fps_secondary_cmdbuffer_handle;
+        std::unique_ptr<CommandBuffer>m_ui_secondary_cmdbuffer_handle;
         std::unique_ptr<SyncObjects>m_sync_objects;
         std::unique_ptr<Camera>m_camera;
         void UpdateUniformBuffer(float deltaTime);
@@ -160,6 +165,19 @@ class App{
         
 
         //----------------SkyBox descriptors----------------------------------------
+        
+        //-----------------enemy model---------------------------------------------
+        std::unique_ptr<GltfModel>enemy_model;
+        //-------------------------------------------------------------------------
+
+        //------------------fps modeel--------------------------------------------
+        std::unique_ptr<GltfModel>fps_model;
+        //------------------------------------------------------------------------
+
+        //--------------------backrooms model-------------------------------------
+        std::unique_ptr<GltfModel>backrooms_enviroment;
+        //------------------------------------------------------------------------
+
 };
 
 #endif

@@ -42,6 +42,7 @@ set(SOURCES
 "./texture/makeimages_and_views.cpp"
 "./Camera/camera.cpp"
 "./vendor/tinygltf_impl.cpp"
+"./GLTF_Model/modelLoader.cpp"
 
 
 )
@@ -75,6 +76,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "./DescriptorSet/Descriptor"
     "./Camera"
     "${bullet_SOURCE_DIR}/src"
+    "./GLTF_Model"
 
     
     

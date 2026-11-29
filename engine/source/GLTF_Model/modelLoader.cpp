@@ -33,6 +33,7 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
     if(loaded==false){
         throw std::runtime_error("the tinyglf models coudn't be loaded");
     }
+    std::cout<<"[GLTF_Model] loaded is "<<file<<"total no of meshes in the model is "<<model->meshes.size()<<" total no of textures in the model loaded is "<<model->images.size()<<std::endl;
 
 
 }

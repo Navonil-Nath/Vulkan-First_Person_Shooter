@@ -235,6 +235,10 @@ App::App(){
     m_command_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT); //main thread command handle and pool
     m_cube_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT); //worker thread 1 command handle and pool
     m_skybox_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT); //worker thread 2 command handle and pool
+    m_enemy_model_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
+    m_backrooms_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
+    m_fps_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
+    m_ui_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_sync_objects=std::make_unique<SyncObjects>(MAX_FRAMES_IN_FLIGHT,m_logical_device->get());
     m_Descriptor_Pool=std::make_unique<DescriptorPool>(m_logical_device->get());
     m_texture_sampler=std::make_unique<TextureSampler>(m_logical_device->get(),Sampler::Repeat);
@@ -333,6 +337,24 @@ App::App(){
     skybox_descriptor_creator->CreateSkyBoxDescriptor(m_logical_device->get(),skybox_texture_sampler->get(),skybox_texture_image_views,skybox_descriptor_set->get());
     activeLayouts.push_back(skybox_descriptorSet_layout->get());
     //------skyBox descriptor set creating------------------------>
+
+
+    //------------------------enemy model----------------------------------------
+
+    enemy_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/enemy_model/scene.gltf");
+    //---------------------------------------------------------------------------
+
+    //------------------------fps model------------------------------------
+    fps_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/fps_shooter/scene.gltf");
+
+    //---------------------------------------------------------------------
+
+    //--------------------------backrooms enviroment---------------------
+    backrooms_enviroment=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/backrooms_enviroment/scene.gltf");
+
+    //-------------------------------------------------------------------
+
+    //------------------------
 
     //---------pipeline layout-----
     m_pipeline_layout=std::make_unique<PipelineLayout>(m_logical_device->get(),activeLayouts); //set0-->Basic_Descriptor_Set
