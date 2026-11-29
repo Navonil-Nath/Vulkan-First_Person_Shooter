@@ -6,6 +6,10 @@
 #include<vector>
 #include<string>
 #include"tiny_gltf.h"
+#include<memory>
+#include<filesystem>
+#include<iostream>
+#include<stdexcept>
 
 
 struct GltfPrimitive{
@@ -61,13 +65,29 @@ struct CollisionTriangle{
 class GltfModel{
 
     public:
+    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath);
+    ~GltfModel();
+     //load the model struct-->this shalll hold the gltf model
+
+   std::unique_ptr<tinygltf::Model>model; //RAII to prevent the object copy
+    
+   std::unique_ptr<tinygltf::TinyGLTF>loader; //this is the loader
+    
+   std::string err,warn;
+
+   bool loaded=false; //default;
+
+
 
 
 
     private:
+    VkDevice m_device{VK_NULL_HANDLE};
+    VkPhysicalDevice m_physicalDevice{VK_NULL_HANDLE};
 
 
-    
+
+
 
 };
 #endif
