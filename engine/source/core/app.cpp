@@ -70,6 +70,22 @@ void App::RecordSkyboxSecondaryBuffer(VkCommandBuffer skyboxBuffer,const VkComma
 
 
 }
+        //2d ui command buffer recording
+void App::RecordRectUiSecondaryBuffer(VkCommandBuffer uiBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo){
+    VkCommandBufferBeginInfo beginInfo{};
+    beginInfo.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    beginInfo.flags=VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
+    beginInfo.pInheritanceInfo=&inheritanceInfo;
+
+    vkBeginCommandBuffer(uiBuffer,&beginInfo);
+    vkCmdBindPipeline(uiBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,rect_ui_pipeline->get());
+    //no need of any descriptor sets here
+    m_app2d_layer->Draw2D(m_pipeline_layout->get(),uiBuffer);
+    vkEndCommandBuffer(uiBuffer);
+
+}
+
+
                         //main Thread buffer Recording                
 void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
 
@@ -109,22 +125,27 @@ void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
     //getting the handles to the secondary command buffers
     VkCommandBuffer cubeBuffer_= m_cube_secondary_cmdbuffer_handle->getBuffer()[current_frame];
     VkCommandBuffer skyboxBuffer_=m_skybox_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer Rectui_buffer=m_ui_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+
 
 
     //reset any prev commands on those buffers
     vkResetCommandBuffer(cubeBuffer_,0);
     vkResetCommandBuffer(skyboxBuffer_,0);
+    vkResetCommandBuffer(Rectui_buffer,0);
 
-    //start writting on thsoe two command buffers
+    //start writting on thsoe  command buffers
     std::future cube_return=std::async(std::launch::async,&App::RecordCubeSecondaryBuffer,this,cubeBuffer_,inheritanceInfo);
     std::future skybox_return=std::async(std::launch::async,&App::RecordSkyboxSecondaryBuffer,this,skyboxBuffer_,inheritanceInfo);
+    std::future rect_ui_return=std::async(std::launch::async,&App::RecordRectUiSecondaryBuffer,this,Rectui_buffer,inheritanceInfo);
 
     //wait for the cpu to finish writting commands on these two buffers
     cube_return.get();
     skybox_return.get();
+    rect_ui_return.get();
 
-    //execute both the secondary command buffers inside this main command buffer by the main thread
-    std::array<VkCommandBuffer,2>secondary_buffers={cubeBuffer_,skyboxBuffer_};
+    //execute all the secondary command buffers inside this main command buffer by the main thread
+    std::array<VkCommandBuffer,3>secondary_buffers={cubeBuffer_,skyboxBuffer_,Rectui_buffer};
     vkCmdExecuteCommands(buffer,static_cast<uint32_t>(secondary_buffers.size()),secondary_buffers.data());
 
     vkCmdEndRenderPass(buffer);
@@ -353,6 +374,9 @@ App::App(){
     backrooms_enviroment=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/backrooms_enviroment/scene.gltf");
 
     //-------------------------------------------------------------------
+    //------------2d layer-----------------------------------------------
+    m_app2d_layer=std::make_unique<App2DLayer>(m_logical_device->get(),m_physical_Device->get());
+
 
     //------------------------
 
@@ -363,10 +387,12 @@ App::App(){
     cube_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"base.vert.spv","base.frag.spv",false);
 
     skybox_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"skybox.vert.spv","skybox.frag.spv",true);
+    rect_ui_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_physical_Device->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"2dui.vert.spv","2dui.frag.spv",false);
     //-------------------------------------------------------------
     m_command_handle->allocateCommandBuffers(MAX_FRAMES_IN_FLIGHT);  //main thread command buffers
     m_cube_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 1 buffers
     m_skybox_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 2 buffers
+    m_ui_secondary_cmdbuffer_handle->allocateCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 3's buffer
 
 }
 

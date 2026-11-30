@@ -43,6 +43,8 @@ set(SOURCES
 "./Camera/camera.cpp"
 "./vendor/tinygltf_impl.cpp"
 "./GLTF_Model/modelLoader.cpp"
+"./_2Dui/2dui.cpp"
+"./_2Dui/rect_struct.cpp"
 
 
 )
@@ -77,6 +79,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     "./Camera"
     "${bullet_SOURCE_DIR}/src"
     "./GLTF_Model"
+    "./_2Dui"
 
     
     

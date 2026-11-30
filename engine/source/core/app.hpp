@@ -3,7 +3,6 @@
 #include<iostream>
 #include<stdexcept>
 #include"AppTestRunner.hpp"
-#include"AppUi.hpp"
 #include"glfw_window.hpp"
 #include<memory>
 #include"instance.hpp"
@@ -48,6 +47,8 @@
 #include"graphicsPipeline.hpp"
 #include<future>//we will use the future c++ library to assign tasks to the worker threads
 #include"modelLoader.hpp"
+#include"2dui.hpp"
+#include"rect_struct.hpp"
 
 
 
@@ -71,6 +72,7 @@ class App{
 
     void Run();
     private:
+    
         Window m_glfw_window{WIDTH,HEIGHT,"fps Window"};
         std::unique_ptr<VulkanInstance>m_vulkan_instance;
         std::unique_ptr<WindowSurface>m_window_surface;
@@ -87,7 +89,7 @@ class App{
         std::unique_ptr<CommandBuffer>m_enemy_model_secondary_cmdbuffer_handle;
         std::unique_ptr<CommandBuffer>m_backrooms_secondary_cmdbuffer_handle;
         std::unique_ptr<CommandBuffer>m_fps_secondary_cmdbuffer_handle;
-        std::unique_ptr<CommandBuffer>m_ui_secondary_cmdbuffer_handle;
+        std::unique_ptr<CommandBuffer>m_ui_secondary_cmdbuffer_handle;//this is the command buffer on which to be rocorded for the ui
         std::unique_ptr<SyncObjects>m_sync_objects;
         std::unique_ptr<Camera>m_camera;
         void UpdateUniformBuffer(float deltaTime);
@@ -98,6 +100,7 @@ class App{
         std::unique_ptr<PipelineLayout>m_pipeline_layout;
         std::unique_ptr<GraphicsPipeline>cube_pipeline;
         std::unique_ptr<GraphicsPipeline>skybox_pipeline;
+        std::unique_ptr<GraphicsPipeline>rect_ui_pipeline; //2d onscreen draw
         std::vector<VkDescriptorSetLayout>activeLayouts; 
         PushConstantObject pushConstant;
         std::unique_ptr<DescriptorPool>m_Descriptor_Pool;
@@ -107,7 +110,8 @@ class App{
         uint32_t current_frame=0;
         void RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex); //this is where we will record per frame commands (MAIN THREAD)
         void RecordCubeSecondaryBuffer(VkCommandBuffer cubeBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
-        void RecordSkyboxSecondaryBuffer(VkCommandBuffer skyboxBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);        
+        void RecordSkyboxSecondaryBuffer(VkCommandBuffer skyboxBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);  
+        void RecordRectUiSecondaryBuffer(VkCommandBuffer uiBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);      
         void DrawFrame();
 
         //-----------------------------------------------
@@ -177,6 +181,11 @@ class App{
         //--------------------backrooms model-------------------------------------
         std::unique_ptr<GltfModel>backrooms_enviroment;
         //------------------------------------------------------------------------
+
+        //---------2D layer -uis--------------------------------------------------------
+        std::unique_ptr<App2DLayer>m_app2d_layer; //this shall draw all the 2d objects on the screen
+        //---------------------------------------------------------------------------
+        
 
 };
 
