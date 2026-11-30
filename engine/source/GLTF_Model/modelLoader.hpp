@@ -14,6 +14,9 @@
 
 struct GltfPrimitive{
 //this shall hold per primitive data it holds the entire "mesh" represented by a single node
+//in gltf a primitive is a mesh 
+//and a model is made up of many meshes
+//each mesh has its own vertex buffer,index buffer and textures
 
 
 };
