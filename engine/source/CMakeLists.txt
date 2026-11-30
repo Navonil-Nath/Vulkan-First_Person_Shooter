@@ -1,10 +1,10 @@
 set(SOURCES
 "./core/app.cpp"
 "./Tests/AppTestRunner.cpp"
-"./UI/AppUi.cpp"
+#"./UI/AppUi.cpp"
 "./surface/window_surface.cpp"
 "./Tests/AppTestRunner.cpp"
-"./UI/AppUi.cpp"
+#"./UI/AppUi.cpp"
 "./vendor/stb_image.cpp"
 "./vulkan_instance/instance.cpp"
 "./Window/glfw_window.cpp"
