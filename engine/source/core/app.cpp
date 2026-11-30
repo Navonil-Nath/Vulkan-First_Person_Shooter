@@ -387,12 +387,12 @@ App::App(){
     cube_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"base.vert.spv","base.frag.spv",false);
 
     skybox_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"skybox.vert.spv","skybox.frag.spv",true);
-    rect_ui_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_physical_Device->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"2dui.vert.spv","2dui.frag.spv",false);
+    rect_ui_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"2dui.vert.spv","2dui.frag.spv",false);
     //-------------------------------------------------------------
     m_command_handle->allocateCommandBuffers(MAX_FRAMES_IN_FLIGHT);  //main thread command buffers
     m_cube_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 1 buffers
     m_skybox_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 2 buffers
-    m_ui_secondary_cmdbuffer_handle->allocateCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 3's buffer
+    m_ui_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 3's buffer
 
 }
 

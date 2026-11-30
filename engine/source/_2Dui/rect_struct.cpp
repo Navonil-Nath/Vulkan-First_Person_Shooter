@@ -3,6 +3,8 @@
 
 #include<glm/gtc/matrix_transform.hpp>
 
+RectStructure::~RectStructure()=default;
+
 RectStructure::RectStructure(VkDevice device,VkPhysicalDevice physical_device):m_device(device),m_physical_device(physical_device){
 
     rect_vertex_buffer=std::make_unique<VertexBuffer>(m_physical_device,m_device,vertices);

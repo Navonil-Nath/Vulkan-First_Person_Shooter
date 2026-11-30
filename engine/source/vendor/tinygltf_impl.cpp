@@ -2,7 +2,8 @@
 #ifndef TINYGLTF_CLASS
 #define TINYGLTF_CLASS
 #define TINYGLTF_IMPLEMENTATION
-#define TINYGLTF_NO_STB_IMAGE_WRITE //stb_image is already compilled in the stb_image.cpp
+//#define TINYGLTF_NO_STB_IMAGE_WRITE //stb_image is already compilled in the stb_image.cpp
+#define STB_IMAGE_WRITE_IMPLEMENTATION
 #include"tiny_gltf.h"
-//stb_image is already compileed in the stb_image.cpp
+
 #endif

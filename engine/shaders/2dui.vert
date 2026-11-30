@@ -1,12 +1,16 @@
 #version 450
 layout(location=0) in vec3 inPosition;
-layout(location=0) in vec3 inNormal;
+layout(location=1) in vec3 inNormal;
 
-layout(location=0) out fragColor;
+layout(location=0) out vec4 fragColor;
 
 
 layout(push_constant) uniform pushConstantObject{
     mat4 model;
+    int isReflective;
+    int cubeMapIndex;
+    float metallicFactor;
+    float roughnessFactor;
     vec4 baseColorFactor;
 
 }pc;
