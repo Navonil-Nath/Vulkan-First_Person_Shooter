@@ -106,6 +106,8 @@ if(GLSLC)
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/base.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/base.frag.spv
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/skybox.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/skybox.vert.spv
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/skybox.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/skybox.frag.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/2dui.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/2dui.vert.spv
+        COMMAND ${GLSC} ${CMAKE_COMMAND_DIR}/engine/shaders/2dui.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/2dui.frag.spv
         COMMENT "compiling the shaders....."
     )
 
