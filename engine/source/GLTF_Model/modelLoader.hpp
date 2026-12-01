@@ -84,7 +84,7 @@ struct CollisionTriangle{
 class GltfModel{
 
     public:
-    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath);
+    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer cmdHandle,VkQueue queue);
     ~GltfModel();
      //load the model struct-->this shalll hold the gltf model
 
@@ -98,7 +98,7 @@ class GltfModel{
 
    glm::vec3 getmodelLocalMin() const {return m_modelLocalMin;}
    glm::vec3 getmodelLocalMax() const {return m_modelLocalMax;}
-
+   void LoadFallbackTextures(CommandBuffer cmdHandle,VkQueue queue,CreateImage image_creator);
   
 
     private:
@@ -113,4 +113,5 @@ class GltfModel{
     std::vector<GltfPrimitive>all_model_meshes;
 
 };
+
 #endif

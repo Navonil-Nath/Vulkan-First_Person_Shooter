@@ -23,11 +23,25 @@ namespace{
     }
 
 
+
+
+}//namespace
+
+void GltfModel::LoadFallbackTextures(CommandBuffer cmdHandle,VkQueue queue,CreateImage image_creator){
+    glm::vec4 fallbackTexture={0.1f,0.8f,1.0f,0.5f}; //1x1 texture
+    glm::vec4 fallbackNormal={0.0f,0.0f,1.0f,0.0f} ; //should face the camera
+
+    m_model_white_albedo_texture=uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,VK_FORMAT_R8G8B8A8_SRGB,1,1,&fallbackTexture);
+    m_model_normal_texture=uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,VK_FORMAT_R8G8B8A8_UNORM,1,1,&fallbackNormal);
+
+
+
 }
 
-GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath):m_device(device),m_physicalDevice(physicalDevice){
+GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer cmdHandle,VkQueue queue):m_device(device),m_physicalDevice(physicalDevice){
     model = std::make_unique<tinygltf::Model>();
     loader=std::make_unique<tinygltf::TinyGLTF>();
+    CreateImage image_creator;
     //we need to account for the both gltf and the glb models
     std::string file=extractfilename(filePath);
     //get it extension
@@ -50,6 +64,3 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
 
 }
 
-GltfModel::~GltfModel(){
-
-}
