@@ -62,5 +62,48 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
     std::cout<<"[GLTF_Model] loaded is "<<file<<"total no of meshes in the model is "<<model->meshes.size()<<" total no of textures in the model loaded is "<<model->images.size()<<std::endl;
 
 
+    std::vector<bool> isImagePresent(model->images.size()); //this is a look table to keep account of all the availabale images to the meshes
+    
+    
+    for(const auto& mat: model->materials){
+        //obtaining the index of the texture struct from the images[] array
+        int texId=mat.pbrMetallicRoughness.baseColorTexture.index;
+        
+        if(texId){
+            //obtain the index of the texture for the model->texture
+            int imageId=model->textures[texId].source;
+            if(imageId){
+                isImagePresent[imageId]=true; //this ensures that only those ids are involved to be true where model->image->texture ispresent
+            }
+
+        }
+    }
+
+    for(size_t i=0;i<model->images.size();++i){
+        auto& img=model->images[i];    //this ensures we take images  of images[] which had data
+        
+        VkFormat format=isImagePresent[i]?VK_FORMAT_R8G8B8A8_SRGB:VK_FORMAT_R8G8B8A8_UNORM;
+
+        if(img.component==4){
+            m_model_textures.push_back(uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,format,img.width,img.height,img.image.data()));
+        }
+        else if(img.component==3){
+            //we need to convert them to 4 format
+                        std::vector<unsigned char> rgba(static_cast<size_t>(img.width) * img.height * 4, 255);
+            for (size_t p = 0; p < static_cast<size_t>(img.width) * img.height; ++p) {
+                rgba[p * 4 + 0] = img.image[p * 3 + 0];
+                rgba[p * 4 + 1] = img.image[p * 3 + 1];
+                rgba[p * 4 + 2] = img.image[p * 3 + 2];
+            }
+            m_model_textures.push_back(uploadPixels(m_device, m_physicalDevice, cmdHandle, queue, image_creator,format,img.width,img.height,img.image.data()));
+        }
+
+        else{
+            throw std::runtime_error("invalid image type");
+        }        
+
+    }
+
+
 }
 
