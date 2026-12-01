@@ -10,6 +10,17 @@
 #include<filesystem>
 #include<iostream>
 #include<stdexcept>
+#include"vertex.hpp"
+#include"Vertexbuffer.hpp"
+#include"Indexbuffer.hpp"
+#include"Stagingbuffer.hpp"
+#include"pushConstant.hpp"
+#include"TextureImages.hpp"
+#include"makeimages_and_views.hpp"
+#include"command.hpp"
+#include"DescriptorSet.hpp"
+#include"GLTF_TextureDescriptor.hpp"
+
 
 
 struct GltfPrimitive{
@@ -17,6 +28,11 @@ struct GltfPrimitive{
 //in gltf a primitive is a mesh 
 //and a model is made up of many meshes
 //each mesh has its own vertex buffer,index buffer and textures
+std::unique_ptr<VertexBuffer> mesh_vertices;
+std::unique_ptr<IndexBuffer>mesh_indices;
+std::unique_ptr<DescriptorSet>model_textures_set;
+glm::mat4 local_node_transform{1.0f};
+glm::vec4 baseColorFactor{1.0f};
 
 
 };
@@ -80,17 +96,16 @@ class GltfModel{
 
    bool loaded=false; //default;
 
-
-
-
+   glm::vec3 getmodelLocalMin() const {return m_modelLocalMin;}
+   glm::vec3 getmodelLocalMax() const {return m_modelLocalMax;}
+  
 
     private:
     VkDevice m_device{VK_NULL_HANDLE};
     VkPhysicalDevice m_physicalDevice{VK_NULL_HANDLE};
-
-
-
-
+    glm::vec3 m_modelLocalMin{0.0f};  //here the m_modelLocalMin.y tells us the point on which our model should rest
+    glm::vec3 m_modelLocalMax{0.0f};
+   //the m_modelLocalMin and m_modelLocalMax forms the bounding box across the whole model .it helps us to pick and place the model somewhere
 
 };
 #endif
