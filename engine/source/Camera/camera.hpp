@@ -28,9 +28,12 @@ class Camera{
         glm::vec3 getPosition(){return m_position;}
         glm::vec3 getFront(); //it returns a vector which is caluated using the global up vector and the yaw and pitch at that frame of the camera.it is used to calculate the right and up vector of the camera ar a particular frame,it is also the vector which points to where the camera is looking to at that moment
         glm::vec3 globalUp{0.0f,1.0f,0.0f};
+        bool returnCursorMode() const {return m_cursorMode;}
 
 
     private:
+        bool m_cursorMode{false}; //default 
+        bool is_L_pressed{false}; //default -->default to cursor less mode
         glm::vec3 m_position{0.0f,0.0f,0.0f}; //initial position initialisation
         float yaw{-90.0f}; //in the standard coordinate systeam the yaw represents the horizontal movement and the pitch represents the vertical upand down movement along a fixed origin
         //the yaw value of -90.f ensures that the camera faces straight to the -z axis which is +z axis accrd to the vulkan coordinate systeam

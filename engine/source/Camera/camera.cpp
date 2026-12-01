@@ -39,6 +39,21 @@ void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input 
         glfwSetWindowShouldClose(window,GLFW_TRUE);  //the window and application should close upon pressing esc
         return;
     }
+
+    //check if the l is pressed
+    bool lPressed=(glfwGetKey(window,GLFW_KEY_L)==GLFW_PRESS);
+    if(lPressed){
+        m_cursorMode=!m_cursorMode; //using nemonics to maintain cocnsistency acress frames
+        //this shall chage the modes from cursor to free rotate everytime 'l ' is pressed
+    }
+    is_L_pressed=lPressed;
+    if(m_cursorMode){
+        glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_NORMAL);
+        isFirstFrame=true; //this shall avoid abrut change of angles while swapping between cursor modes
+        return;
+    }
+
+    
     //i will make the window go cursor free so that we can rotate around freelly 
     glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_DISABLED); 
     
