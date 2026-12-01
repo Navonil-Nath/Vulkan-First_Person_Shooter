@@ -10,6 +10,18 @@ namespace{
         return outPut;
     }
 
+    //texture loading function
+
+    std::unique_ptr<Texture_Image> uploadPixels(VkDevice device,VkPhysicalDevice physical_device,CommandBuffer& handle,VkQueue queue,CreateImage& uploader,VkFormat format,uint32_t width,uint32_t height,void* pixels){
+
+        StaggingBuffer buffer(device,physical_device,pixels,static_cast<VkDeviceSize>(width*height*4));
+        std::unique_ptr<Texture_Image> texture=std::make_unique<Texture_Image>(device,physical_device,width,height,format);
+        uploader.UploadFromBuffer(texture->get_image(),handle,queue,buffer.getBuffer(),*texture);
+
+        return texture;
+
+    }
+
 
 }
 

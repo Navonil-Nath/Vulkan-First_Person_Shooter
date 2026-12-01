@@ -98,14 +98,19 @@ class GltfModel{
 
    glm::vec3 getmodelLocalMin() const {return m_modelLocalMin;}
    glm::vec3 getmodelLocalMax() const {return m_modelLocalMax;}
+
   
 
     private:
     VkDevice m_device{VK_NULL_HANDLE};
     VkPhysicalDevice m_physicalDevice{VK_NULL_HANDLE};
-    glm::vec3 m_modelLocalMin{0.0f};  //here the m_modelLocalMin.y tells us the point on which our model should rest
-    glm::vec3 m_modelLocalMax{0.0f};
+    glm::vec3 m_modelLocalMin{1e9f};  //here the m_modelLocalMin.y tells us the point on which our model should rest
+    glm::vec3 m_modelLocalMax{-1e9f}; //the 1e9f and -1e9f hepls us to capture the value of the vertice of a model ie its lowes t and highest value
    //the m_modelLocalMin and m_modelLocalMax forms the bounding box across the whole model .it helps us to pick and place the model somewhere
+    std::vector<std::unique_ptr<Texture_Image>>m_model_textures;
+    std::unique_ptr<Texture_Image>m_model_white_albedo_texture;
+    std::unique_ptr<Texture_Image>m_model_normal_texture;
+    std::vector<GltfPrimitive>all_model_meshes;
 
 };
 #endif
