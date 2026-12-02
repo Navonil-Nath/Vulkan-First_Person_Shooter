@@ -58,8 +58,9 @@ GltfModel::~GltfModel()=default;
 
 void GltfModel::LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,CreateImage& image_creator){
     //R8G8B8A8 reads four bytes per component but glm::vec3 is 16 bytes per component
-    unsigned char fallbackTexture[4]={0.1f,0.8f,1.0f,0.5f}; //1x1 texture
-    unsigned char fallbackNormal[4]={0.0f,0.0f,1.0f,0.0f} ; //should face the camera
+    //unsigned holds values from the 1.0 to 255
+    unsigned char fallbackTexture[4]={255, 255, 255, 255}; //1x1 texture  pure white texture
+    unsigned char fallbackNormal[4]={128, 128, 255, 255} ; //should face the camera  +z vulkan coordinate
 
     m_model_white_albedo_texture=uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,VK_FORMAT_R8G8B8A8_SRGB,1,1,&fallbackTexture);
     m_model_normal_texture=uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,VK_FORMAT_R8G8B8A8_UNORM,1,1,&fallbackNormal);
