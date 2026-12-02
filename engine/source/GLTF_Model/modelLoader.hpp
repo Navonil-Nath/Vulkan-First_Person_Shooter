@@ -93,7 +93,7 @@ struct CollisionTriangle{
 class GltfModel{
 
     public:
-    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue);
+    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue,VkDescriptorPool setpool,VkDescriptorSetLayout descriptor_layout,VkSampler sampler);
     ~GltfModel();
      //load the model struct-->this shalll hold the gltf model
 
@@ -104,6 +104,7 @@ class GltfModel{
    std::string err,warn;
 
    bool loaded=false; //default;
+   void Draw(); //this would draw the model to the gpu space
 
    glm::vec3 getmodelLocalMin() const {return m_modelLocalMin;}
    glm::vec3 getmodelLocalMax() const {return m_modelLocalMax;}
@@ -113,6 +114,8 @@ class GltfModel{
   
 
     private:
+    void ProcessNode(); //this function runs per node processing it's vertices, indices andtextures of the mesh linked to that node
+    
     VkDevice m_device{VK_NULL_HANDLE};
     VkPhysicalDevice m_physicalDevice{VK_NULL_HANDLE};
     glm::vec3 m_modelLocalMin{1e9f};  //here the m_modelLocalMin.y tells us the point on which our model should rest

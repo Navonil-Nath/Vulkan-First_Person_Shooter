@@ -69,7 +69,7 @@ void GltfModel::LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,Crea
 
 }
 
-GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue):m_device(device),m_physicalDevice(physicalDevice){
+GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue,VkDescriptorPool setpool,VkDescriptorSetLayout descriptor_layout,VkSampler sampler):m_device(device),m_physicalDevice(physicalDevice){
     model = std::make_unique<tinygltf::Model>();
     loader=std::make_unique<tinygltf::TinyGLTF>();
     CreateImage image_creator;
