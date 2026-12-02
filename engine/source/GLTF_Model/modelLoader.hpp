@@ -21,6 +21,9 @@
 #include"DescriptorSet.hpp"
 #include"GLTF_TextureDescriptor.hpp"
 #include<stdexcept>
+#include<glm/gtc/matrix_transform.hpp>
+#include<glm/gtc/quaternion.hpp>
+#include<glm/gtc/type_ptr.hpp> //includes our glm::make_mat4()
 
 
 
@@ -34,6 +37,11 @@ std::unique_ptr<IndexBuffer>mesh_indices;
 std::unique_ptr<DescriptorSet>model_textures_set;
 glm::mat4 local_node_transform{1.0f};
 glm::vec4 baseColorFactor{1.0f};
+
+//these two factors let the renderer know how stronglly to deflect the enviroment map
+//y default it is diffuse
+float metallicFactor{0.0f};
+float roughnessFactor{1.0f};
 
 
 };
@@ -85,7 +93,7 @@ struct CollisionTriangle{
 class GltfModel{
 
     public:
-    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer cmdHandle,VkQueue queue);
+    GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue);
     ~GltfModel();
      //load the model struct-->this shalll hold the gltf model
 
@@ -99,7 +107,9 @@ class GltfModel{
 
    glm::vec3 getmodelLocalMin() const {return m_modelLocalMin;}
    glm::vec3 getmodelLocalMax() const {return m_modelLocalMax;}
-   void LoadFallbackTextures(CommandBuffer cmdHandle,VkQueue queue,CreateImage image_creator);
+   void LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,CreateImage& image_creator);
+
+   glm::mat4 localTransformMat{1.0f};
   
 
     private:

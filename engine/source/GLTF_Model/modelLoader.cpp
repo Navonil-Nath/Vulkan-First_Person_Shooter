@@ -22,14 +22,44 @@ namespace{
 
     }
 
+    glm::mat4 getNodeTransformMat(const tinygltf::Node& node){
+        //it is usually a 4* 4 matrix
+        if(node.matrix.size()==16){
+            return glm::make_mat4(node.matrix.data());  //glm::mat4 stores float values , but the tinygltf stores 16 doubles,glm::make_mat4() converts the 16 doubles to glm::float
+        }
+        else { //their is no  4*4 matrix and we need to make a 4x4 matrix out of the translation vector,quaternion vector and the rotation vector
+            
+            glm::mat4 new_mat{1.0f};
+            //translation vector is usually 3x3
+            if(node.translation.size()==3){
+                new_mat=glm::translate(new_mat,glm::vec3(node.translation[0],node.translation[1],node.translation[2]));
+            }
+            if(node.rotation.size()==4){
+                glm::quat q(static_cast<float>(node.rotation[3]),static_cast<float>(node.rotation[0]),static_cast<float>(node.rotation[1]),static_cast<float>(node.rotation[2])); //this creates a vec4 of the quaternion 
+                //next we need to add this quaternion to the mat4
+                new_mat*=glm::mat4_cast(q);                                
+
+            }
+            if(node.scale.size()==3){
+
+                new_mat=glm::scale(new_mat,glm::vec3(node.scale[0],node.scale[1],node.scale[2]));
+            }
+
+            return new_mat;
+        }
+    }
+
 
 
 
 }//namespace
 
-void GltfModel::LoadFallbackTextures(CommandBuffer cmdHandle,VkQueue queue,CreateImage image_creator){
-    glm::vec4 fallbackTexture={0.1f,0.8f,1.0f,0.5f}; //1x1 texture
-    glm::vec4 fallbackNormal={0.0f,0.0f,1.0f,0.0f} ; //should face the camera
+GltfModel::~GltfModel()=default;
+
+void GltfModel::LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,CreateImage& image_creator){
+    //R8G8B8A8 reads four bytes per component but glm::vec3 is 16 bytes per component
+    unsigned char fallbackTexture[4]={0.1f,0.8f,1.0f,0.5f}; //1x1 texture
+    unsigned char fallbackNormal[4]={0.0f,0.0f,1.0f,0.0f} ; //should face the camera
 
     m_model_white_albedo_texture=uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,VK_FORMAT_R8G8B8A8_SRGB,1,1,&fallbackTexture);
     m_model_normal_texture=uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,VK_FORMAT_R8G8B8A8_UNORM,1,1,&fallbackNormal);
@@ -38,7 +68,7 @@ void GltfModel::LoadFallbackTextures(CommandBuffer cmdHandle,VkQueue queue,Creat
 
 }
 
-GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer cmdHandle,VkQueue queue):m_device(device),m_physicalDevice(physicalDevice){
+GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue):m_device(device),m_physicalDevice(physicalDevice){
     model = std::make_unique<tinygltf::Model>();
     loader=std::make_unique<tinygltf::TinyGLTF>();
     CreateImage image_creator;
@@ -69,10 +99,10 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
         //obtaining the index of the texture struct from the images[] array
         int texId=mat.pbrMetallicRoughness.baseColorTexture.index;
         
-        if(texId){
+        if(texId>=0){ //beacuse indices start with 0
             //obtain the index of the texture for the model->texture
             int imageId=model->textures[texId].source;
-            if(imageId){
+            if(imageId>=0){
                 isImagePresent[imageId]=true; //this ensures that only those ids are involved to be true where model->image->texture ispresent
             }
 
@@ -87,15 +117,15 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
         if(img.component==4){
             m_model_textures.push_back(uploadPixels(m_device,m_physicalDevice,cmdHandle,queue,image_creator,format,img.width,img.height,img.image.data()));
         }
-        else if(img.component==3){
+        else if(img.component==3){   //optional part
             //we need to convert them to 4 format
-                        std::vector<unsigned char> rgba(static_cast<size_t>(img.width) * img.height * 4, 255);
+            std::vector<unsigned char> rgba(static_cast<size_t>(img.width) * img.height * 4, 255);
             for (size_t p = 0; p < static_cast<size_t>(img.width) * img.height; ++p) {
                 rgba[p * 4 + 0] = img.image[p * 3 + 0];
                 rgba[p * 4 + 1] = img.image[p * 3 + 1];
                 rgba[p * 4 + 2] = img.image[p * 3 + 2];
             }
-            m_model_textures.push_back(uploadPixels(m_device, m_physicalDevice, cmdHandle, queue, image_creator,format,img.width,img.height,img.image.data()));
+            m_model_textures.push_back(uploadPixels(m_device, m_physicalDevice, cmdHandle, queue, image_creator,format,img.width,img.height,rgba.data()));
         }
 
         else{
