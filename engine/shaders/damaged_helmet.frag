@@ -4,7 +4,7 @@ layout(location=0) in vec2 fragUv;
 layout(location=0) out vec4 outFrag;
 
 
-layout(set=6,binding=0) uniform sampler2D albedoTexture;
+layout(set=3,binding=0) uniform sampler2D albedoTexture;
 
 layout(push_constant) uniform PushConstantObject{
 

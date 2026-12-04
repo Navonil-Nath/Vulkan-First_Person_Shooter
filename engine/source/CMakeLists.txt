@@ -108,6 +108,14 @@ if(GLSLC)
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/skybox.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/skybox.frag.spv
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/2dui.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/2dui.vert.spv
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/2dui.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/2dui.frag.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/damaged_helmet.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/damaged_helmet.vert.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/damaged_helmet.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/damaged_helmet.frag.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/backrooms.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/backrooms.vert.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/backrooms.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/backrooms.frag.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/enemy_model.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/enemy_model.vert.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/enemy_model.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/enemy_model.frag.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/sponza.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/sponza.vert.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/sponza.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/sponza.frag.spv
         COMMENT "compiling the shaders....."
     )
 
