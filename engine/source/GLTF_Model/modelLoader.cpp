@@ -1,5 +1,6 @@
 #include"modelLoader.hpp"
 #include<cstring>
+#include<vector>
 
 namespace{
     //local use functions------
@@ -50,7 +51,7 @@ namespace{
         }
     }
 
-    const unsigned char* getByte(const tinygltf::Model& model,int accessorId,size_t default_stride,size_t outstride){
+    const unsigned char* getByte(const tinygltf::Model& model,int accessorId,size_t default_stride,size_t& outstride){
         const tinygltf::Accessor& acc=model.accessors[accessorId];
         const tinygltf::BufferView& bufferview=model.bufferViews[acc.bufferView];
         const tinygltf::Buffer& buffer=model.buffers[bufferview.buffer];
@@ -71,10 +72,23 @@ namespace{
         else{
             outstride=default_stride; //which is the size_t glm::vec3
         }
+        //now returning the pointer to the start of the byte of the particular buffer view in the buffer ->it could be to the position,normal or uv etc etc
+        return buffer.data.data()+bufferview.byteOffset + acc.byteOffset;
+
+        //buffer.data.data() brings the pointer to the starting byte of the buffer->scene.bin
+        //bufferview.byteOffset brings the pointer to the spevific byte within the whole buffer.data which is the mesh of our choice
+        //acc,byteOffset brings the pointer to the specific pos or normal or texuv etc etc buffer data of the whole mesh with in that bufferview
 
 
     }
 
+    //now we will extract all the vertice data of a particular mesh
+
+    std::vector<Vertex> get_Vertices_Of_a_Mesh(const tinygltf::Model& model,const tinygltf::Primitive& Mesh){
+        size_t pos_stride=0;
+        size_t norm_stride=0;
+        size_t 
+    }
 
 
 
