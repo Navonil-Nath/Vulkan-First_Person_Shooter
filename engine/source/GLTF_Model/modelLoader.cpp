@@ -66,7 +66,7 @@ namespace{
 
         int countStride=acc.ByteStride(bufferview);
 
-        if(countStride){
+        if(countStride>0){
             outstride=static_cast<size_t>(countStride);
         }
         else{
@@ -87,7 +87,45 @@ namespace{
     std::vector<Vertex> get_Vertices_Of_a_Mesh(const tinygltf::Model& model,const tinygltf::Primitive& Mesh){
         size_t pos_stride=0;
         size_t norm_stride=0;
-        size_t 
+        size_t uv_stride=0;
+
+        const unsigned char* pos_ptr=nullptr;  //this pointer  will point to the first byte of the vertice positions buffer containing all the positions  of the current mesh
+        const unsigned char* norm_ptr=nullptr; //this pointer will point to the first byte of of the normal buffer from the model->buffer[] containing all the normals per vertice of the current mesh
+        const unsigned char* texture_ptr=nullptr; //this will point to the first byte of the texture.....
+
+
+        std::vector<Vertex> mesh_vertices;
+
+        size_t totalVerticesMesh;
+
+        int positionId=Mesh.attributes.at("POSITION");
+        totalVerticesMesh=model.accessors[positionId].count; //resize the vector to the no fo vertices present in the mesh
+
+        pos_ptr=getByte(model,positionId,sizeof(glm::vec3),pos_stride);
+
+
+        int normId=Mesh.attributes.at("NORMAL");
+        norm_ptr=getByte(model,normId,sizeof(glm::vec3),norm_stride);
+
+        int textureId=Mesh.attributes.at("TEXCORD_0");
+        texture_ptr=getByte(model,uv_stride,sizeof(glm::vec3),uv_stride);
+
+        mesh_vertices.resize(totalVerticesMesh);
+
+        for(size_t i=0;i<mesh_vertices.size();++i){
+            mesh_vertices[i].position= *reinterpret_cast<const glm::vec3*>(pos_ptr+i*pos_stride); //the pos_ptr points to an buffer/array of bytes and the 
+            //mesh_vertices.position or mesh_vertices.normal or mesh_vertices.texture
+            //shall only store the numeric int/float values  so we need to convert them andget the actual data only using the 
+            //converion  *reinterpret_cast<const glm::vec3*>
+            mesh_vertices[i].normal= *reinterpret_cast<const glm::vec3*>(norm_ptr+i*norm_stride);
+            mesh_vertices[i].uv= *reinterpret_cast<const glm::vec3*>(texture_ptr+i* uv_stride);
+
+            mesh_vertices[i].texture_index=0.0f; //no need we will get it from the descriptor set in the shader file
+
+        }
+
+        return mesh_vertices;
+    
     }
 
 
