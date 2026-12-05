@@ -102,6 +102,7 @@ class GltfModel{
    std::unique_ptr<tinygltf::TinyGLTF>loader; //this is the loader
     
    std::string err,warn;
+   VkSampler m_sampler;
 
    bool loaded=false; //default;
    void Draw(VkCommandBuffer& cmdBuffer,VkPipelineLayout pipelineLayout,glm::mat4 worldMatrix); //this would draw the model's meshes to the gpu space
@@ -111,11 +112,13 @@ class GltfModel{
    void LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,CreateImage& image_creator);
 
    glm::mat4 localTransformMat{1.0f};
+   TextureDescriptor gltf_texture_descriptor;
   
 
     private:
-    void ProcessNode(); //this function runs per node processing it's vertices, indices andtextures of the mesh linked to the whole model
-    //it runs through all the meshes of the model and ...
+
+    void ProcessNode(int nodeId,VkSampler sampler,VkDescriptorSetLayout set_layout,VkDescriptorPool set_pool,glm::mat4 worldmatrix); //this function runs per node processing it's vertices, indices andtextures of the mesh linked to the whole model
+    //it runs through all the meshes of the model and  fills in the all_model_meshes
     
     VkDevice m_device{VK_NULL_HANDLE};
     VkPhysicalDevice m_physicalDevice{VK_NULL_HANDLE};

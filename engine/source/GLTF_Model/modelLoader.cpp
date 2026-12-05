@@ -123,12 +123,21 @@ namespace{
         mesh_vertices.resize(totalVerticesMesh);
 
         for(size_t i=0;i<mesh_vertices.size();++i){
-            mesh_vertices[i].position= *reinterpret_cast<const glm::vec3*>(pos_ptr+i*pos_stride); //the pos_ptr points to an buffer/array of bytes and the 
+            if(pos_ptr){
+                mesh_vertices[i].position= *reinterpret_cast<const glm::vec3*>(pos_ptr+i*pos_stride); //the pos_ptr points to an buffer/array of bytes and the 
             //mesh_vertices.position or mesh_vertices.normal or mesh_vertices.texture
             //shall only store the numeric int/float values  so we need to convert them andget the actual data only using the 
             //converion  *reinterpret_cast<const glm::vec3*>
-            mesh_vertices[i].normal= *reinterpret_cast<const glm::vec3*>(norm_ptr+i*norm_stride);
-            mesh_vertices[i].uv= *reinterpret_cast<const glm::vec2*>(texture_ptr+i* uv_stride);
+            }
+
+            if(norm_ptr){
+                mesh_vertices[i].normal= *reinterpret_cast<const glm::vec3*>(norm_ptr+i*norm_stride);
+            }
+            
+            if(texture_ptr){
+                mesh_vertices[i].uv= *reinterpret_cast<const glm::vec2*>(texture_ptr+i* uv_stride);
+            }
+            
 
             mesh_vertices[i].texture_index=0.0f; //no need we will get it from the descriptor set in the shader file
 
@@ -180,7 +189,7 @@ namespace{
     }    
 
     //function to return the image view of a particular mesh's texture from the m_model_textures
-    VkImageView getMeshTexture(const int texId,tinygltf::Model& model,const std::vector<std::unique_ptr<Texture_Image>>all_textures,VkImageView fallback){
+    VkImageView getMeshTexture(const int texId,tinygltf::Model& model,const std::vector<std::unique_ptr<Texture_Image>>&all_textures,VkImageView fallback){
         if(texId>=0 && texId<static_cast<int>(model.textures.size())){
             int imageId=model.textures[texId].source;
             if(imageId>=0 && imageId<static_cast<int>(all_textures.size())){
@@ -212,7 +221,7 @@ void GltfModel::LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,Crea
 
 }
 
-GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue,VkDescriptorPool setpool,VkDescriptorSetLayout descriptor_layout,VkSampler sampler):m_device(device),m_physicalDevice(physicalDevice){
+GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::string& filePath,CommandBuffer& cmdHandle,VkQueue queue,VkDescriptorPool setpool,VkDescriptorSetLayout descriptor_layout,VkSampler sampler):m_device(device),m_physicalDevice(physicalDevice),m_sampler(sampler){
     model = std::make_unique<tinygltf::Model>();
     loader=std::make_unique<tinygltf::TinyGLTF>();
     CreateImage image_creator;
@@ -280,6 +289,13 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
 
     }
 
+    //extract the primitives per node
+    int sceneId=model->defaultScene>=0?model->defaultScene:0;
+    for(int rootNode:model->scenes[sceneId].nodes){
+        ProcessNode(rootNode,m_sampler,descriptor_layout,setpool,glm::mat4{1.0f});
+    }  
+
+
 
 }
 
@@ -308,5 +324,67 @@ void GltfModel::Draw(VkCommandBuffer& cmdBuffer,VkPipelineLayout pipelineLayout,
         vkCmdDrawIndexed(cmdBuffer,primitive.mesh_indices->getIndex_Count(),1,0,0,0);
 
     }
+}
+
+void GltfModel::ProcessNode(int nodeId,VkSampler sampler,VkDescriptorSetLayout set_layout,VkDescriptorPool set_pool,glm::mat4 worldmatrix){ //runs per node to extact the gltf-Primitive struct of each node and all it's contents
+    tinygltf::Node& node= model->nodes[nodeId];
+
+    glm::mat4 matrix=worldmatrix*getNodeTransformMat(node);
+
+    if(node.mesh>=0){
+        for(tinygltf::Primitive& primitive:model->meshes[node.mesh].primitives){
+            //security measure if a position attribute is missing from the primitive continue to the next mesh
+            if(!primitive.attributes.count("POSITION")){
+                continue;
+            }   
+            
+            //extrating the vertices of the mesh
+            std::vector<Vertex>vertices=get_Vertices_Of_a_Mesh(*model,primitive);
+            //extracting the indices of a mesh
+            std::vector<uint32_t>indices=get_Indices_of_a_Mesh(*model,primitive,vertices);
+
+            GltfPrimitive to_fill_primitive{};
+
+            to_fill_primitive.local_node_transform=matrix;
+            to_fill_primitive.mesh_vertices=std::make_unique<VertexBuffer>(m_physicalDevice,m_device,vertices);
+            to_fill_primitive.mesh_indices=std::make_unique<IndexBuffer>(m_device,m_physicalDevice,indices);
+
+            to_fill_primitive.model_textures_set=std::make_unique<DescriptorSet>(m_device,set_layout,set_pool);
+                //putting in the default white textures-------------------
+            VkImageView albedo_Image_view=m_model_white_albedo_texture->get_image_view();
+            VkImageView normal_image_view=m_model_normal_texture->get_image_view();;
+            VkImageView metallic_image_view=m_model_white_albedo_texture->get_image_view();
+
+            if(primitive.material >=0){
+                tinygltf::Material& material=model->materials[primitive.material];
+                if(material.pbrMetallicRoughness.baseColorFactor.size()==4){
+                    const auto& color=material.pbrMetallicRoughness.baseColorFactor;
+                    to_fill_primitive.baseColorFactor=glm::vec4(color[0],color[1],color[2],color[3]);
+
+                }
+                albedo_Image_view=getMeshTexture(material.pbrMetallicRoughness.baseColorTexture.index,*model,m_model_textures,albedo_Image_view);
+                normal_image_view=getMeshTexture(material.normalTexture.index,*model,m_model_textures,normal_image_view);
+                metallic_image_view=getMeshTexture(material.pbrMetallicRoughness.metallicRoughnessTexture.index,*model,m_model_textures,albedo_Image_view);
+
+            }   
+
+            //now need to create the descriptors 
+            gltf_texture_descriptor.CreateNormalDescriptor(m_device,to_fill_primitive.model_textures_set->get(),albedo_Image_view,normal_image_view,metallic_image_view,sampler);
+
+            //now we had filled all the attributes of this primitive so we will push it to the all_model_meshes
+
+            all_model_meshes.push_back(to_fill_primitive);
+
+
+
+
+        }//primitive
+
+        //now to run the same process for all the child nodes of this node
+        for(int child_node:node.children){
+            ProcessNode(child_node,sampler,set_layout,set_pool,matrix);
+        }
+    }//node
+
 }
 
