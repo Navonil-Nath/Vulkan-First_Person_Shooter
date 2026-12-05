@@ -114,7 +114,8 @@ class GltfModel{
   
 
     private:
-    void ProcessNode(); //this function runs per node processing it's vertices, indices andtextures of the mesh linked to that node
+    void ProcessNode(); //this function runs per node processing it's vertices, indices andtextures of the mesh linked to the whole model
+    //it runs through all the meshes of the model and ...
     
     VkDevice m_device{VK_NULL_HANDLE};
     VkPhysicalDevice m_physicalDevice{VK_NULL_HANDLE};

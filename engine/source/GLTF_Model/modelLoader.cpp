@@ -106,14 +106,16 @@ namespace{
         
 
 
-        int normId=Mesh.attributes.at("NORMAL");
+       
         if(Mesh.attributes.count("NORMAL")){
+            int normId=Mesh.attributes.at("NORMAL");
             norm_ptr=getByte(model,normId,sizeof(glm::vec3),norm_stride); // //this if clause is to avoid error if a particularmesh doesn't have the "NORMAL" attribute
         }
         
 
-        int textureId=Mesh.attributes.at("TEXCOORD_0");
+        
         if(Mesh.attributes.count("TEXCOORD_0")){
+            int textureId=Mesh.attributes.at("TEXCOORD_0");
             texture_ptr=getByte(model,textureId,sizeof(glm::vec2),uv_stride);// this if clause is to avoid error if a particularmesh doesn't have the "TEXTURE" attribute
         }
         
@@ -177,6 +179,18 @@ namespace{
         return mesh_indices;
     }    
 
+    //function to return the image view of a particular mesh's texture from the m_model_textures
+    VkImageView getMeshTexture(const int texId,tinygltf::Model& model,const std::vector<std::unique_ptr<Texture_Image>>all_textures,VkImageView fallback){
+        if(texId>=0 && texId<static_cast<int>(model.textures.size())){
+            int imageId=model.textures[texId].source;
+            if(imageId>=0 && imageId<static_cast<int>(all_textures.size())){
+                return all_textures[imageId]->get_image_view();
+            }         
+        }
+
+        //return the white texture
+        return fallback;
+    }
 
 
 
@@ -231,10 +245,10 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
         //obtaining the index of the texture struct from the images[] array
         int texId=mat.pbrMetallicRoughness.baseColorTexture.index;
         
-        if(texId>=0){ //beacuse indices start with 0
+        if(texId>=0 && texId<static_cast<int>(model->textures.size())){ //beacuse indices start with 0
             //obtain the index of the texture for the model->texture
             int imageId=model->textures[texId].source;
-            if(imageId>=0){
+            if(imageId>=0 && imageId<static_cast<int>(model->images.size())){
                 isImagePresent[imageId]=true; //this ensures that only those ids are involved to be true where model->image->texture ispresent
             }
 
