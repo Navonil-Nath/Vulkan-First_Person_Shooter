@@ -72,6 +72,9 @@ class App{
 
     void Run();
     private:
+    //for the loading models-----
+        size_t outstride{0};
+        size_t default_stride;
     
         Window m_glfw_window{WIDTH,HEIGHT,"fps Window"};
         std::unique_ptr<VulkanInstance>m_vulkan_instance;

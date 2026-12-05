@@ -1,4 +1,5 @@
 #include"modelLoader.hpp"
+#include<cstring>
 
 namespace{
     //local use functions------
@@ -49,6 +50,31 @@ namespace{
         }
     }
 
+    const unsigned char* getByte(const tinygltf::Model& model,int accessorId,size_t default_stride,size_t outstride){
+        const tinygltf::Accessor& acc=model.accessors[accessorId];
+        const tinygltf::BufferView& bufferview=model.bufferViews[acc.bufferView];
+        const tinygltf::Buffer& buffer=model.buffers[bufferview.buffer];
+
+        /*
+        now we need to check in what arrangement the bytes are arrainged in the buffer. ie whether they are in the 
+        [pos][pos][pos]............[nor][nor][nor]...
+        or in the [pos,nor,tex,index][pos,nor,tex,index],........
+        in the first case the acc.byteStride[bufferview] value will be  0 but in the second case it will be valid value   
+        
+        */
+
+        int countStride=acc.ByteStride(bufferview);
+
+        if(countStride){
+            outstride=static_cast<size_t>(countStride);
+        }
+        else{
+            outstride=default_stride; //which is the size_t glm::vec3
+        }
+
+
+    }
+
 
 
 
@@ -95,6 +121,8 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
 
     std::vector<bool> isImagePresent(model->images.size()); //this is a look table to keep account of all the availabale images to the meshes
     
+    //loading the default white textures
+    LoadFallbackTextures(cmdHandle,queue,image_creator);
     
     for(const auto& mat: model->materials){
         //obtaining the index of the texture struct from the images[] array
