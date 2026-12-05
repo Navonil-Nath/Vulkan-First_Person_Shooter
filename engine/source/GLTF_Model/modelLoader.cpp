@@ -100,20 +100,20 @@ namespace{
 
         int positionId=Mesh.attributes.at("POSITION");
         totalVerticesMesh=model.accessors[positionId].count; //resize the vector to the no fo vertices present in the mesh
-        if(positionId){
+        if(Mesh.attributes.count("POSITION")){ //it checks whether the position attribute contains the location of the acccessor object in the model -->0 if yes else 1 or -1
             pos_ptr=getByte(model,positionId,sizeof(glm::vec3),pos_stride); //this if clause is to avoid error if a particularmesh doesn't have the position attribute
         }
         
 
 
         int normId=Mesh.attributes.at("NORMAL");
-        if(normId){
+        if(Mesh.attributes.count("NORMAL")){
             norm_ptr=getByte(model,normId,sizeof(glm::vec3),norm_stride); // //this if clause is to avoid error if a particularmesh doesn't have the "NORMAL" attribute
         }
         
 
         int textureId=Mesh.attributes.at("TEXCOORD_0");
-        if(textureId){
+        if(Mesh.attributes.count("TEXCOORD_0")){
             texture_ptr=getByte(model,textureId,sizeof(glm::vec2),uv_stride);// this if clause is to avoid error if a particularmesh doesn't have the "TEXTURE" attribute
         }
         
@@ -138,7 +138,7 @@ namespace{
 
     //now we need to get the indices of the vertices from the tinygltf::porimitive for particular meshes
 
-    std::vector<uint32_t>get_Indices_of_a_Mesh(const tinygltf::Model& model,const tinygltf::Primitive& Mesh,std::vector<Vertex> vertices){
+    std::vector<uint32_t>get_Indices_of_a_Mesh(const tinygltf::Model& model,const tinygltf::Primitive& Mesh,std::vector<Vertex>& vertices){ //passing the vertices by reference avoids copying all the thoudands of vertices as we just need to check the size
         size_t vertexCount=vertices.size();
 
         std::vector<uint32_t> mesh_indices;
@@ -166,7 +166,7 @@ namespace{
 
             }
             else if(accId_object.componentType==TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT){
-                mesh_indices[i]=reinterpret_cast<const uint32_t*>(indices_ptr)[i];
+                mesh_indices[i]=reinterpret_cast<const uint16_t*>(indices_ptr)[i]; //unsigned short is 16 bits
 
             }
             else{
@@ -267,5 +267,32 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
     }
 
 
+}
+
+void GltfModel::Draw(VkCommandBuffer& cmdBuffer,VkPipelineLayout pipelineLayout,glm::mat4 worldMatrix){
+    for(GltfPrimitive& primitive: all_model_meshes){
+        //this will loop through all the meshes of the model and draw them one by one to the gpu world with accuate positioning with the help of 
+        //the worldMatrix
+        VkDescriptorSet set=primitive.model_textures_set->get();
+        vkCmdBindDescriptorSets(cmdBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,pipelineLayout,3,1,&set,0,nullptr);
+
+        PushConstantObject pc{};
+        pc.model= worldMatrix*primitive.local_node_transform;
+        pc.baseColorFactor=primitive.baseColorFactor;
+
+        vkCmdPushConstants(cmdBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT| VK_SHADER_STAGE_FRAGMENT_BIT,0,sizeof(PushConstantObject),&pc);
+
+        //the graphics pipeline will be binded in the distinct RecordCOmmandBuffer() function for each of the model seperatelly in the app.cpp
+
+        VkBuffer vertexBuffer[]={primitive.mesh_vertices->getVertexBuffer()};
+
+        VkDeviceSize offsets[]={0};
+
+        vkCmdBindVertexBuffers(cmdBuffer,0,1,vertexBuffer,offsets);
+        vkCmdBindIndexBuffer(cmdBuffer,primitive.mesh_indices->getIndexBuffer(),0,VK_INDEX_TYPE_UINT32);
+
+        vkCmdDrawIndexed(cmdBuffer,primitive.mesh_indices->getIndex_Count(),1,0,0,0);
+
+    }
 }
 

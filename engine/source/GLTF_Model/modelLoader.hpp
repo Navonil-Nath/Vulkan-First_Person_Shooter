@@ -104,8 +104,8 @@ class GltfModel{
    std::string err,warn;
 
    bool loaded=false; //default;
-   void Draw(); //this would draw the model to the gpu space
-
+   void Draw(VkCommandBuffer& cmdBuffer,VkPipelineLayout pipelineLayout,glm::mat4 worldMatrix); //this would draw the model's meshes to the gpu space
+    //the world matrix determines the position of the mesh in the game world
    glm::vec3 getmodelLocalMin() const {return m_modelLocalMin;}
    glm::vec3 getmodelLocalMax() const {return m_modelLocalMax;}
    void LoadFallbackTextures(CommandBuffer& cmdHandle,VkQueue queue,CreateImage& image_creator);
