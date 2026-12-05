@@ -100,15 +100,23 @@ namespace{
 
         int positionId=Mesh.attributes.at("POSITION");
         totalVerticesMesh=model.accessors[positionId].count; //resize the vector to the no fo vertices present in the mesh
-
-        pos_ptr=getByte(model,positionId,sizeof(glm::vec3),pos_stride);
+        if(positionId){
+            pos_ptr=getByte(model,positionId,sizeof(glm::vec3),pos_stride); //this if clause is to avoid error if a particularmesh doesn't have the position attribute
+        }
+        
 
 
         int normId=Mesh.attributes.at("NORMAL");
-        norm_ptr=getByte(model,normId,sizeof(glm::vec3),norm_stride);
+        if(normId){
+            norm_ptr=getByte(model,normId,sizeof(glm::vec3),norm_stride); // //this if clause is to avoid error if a particularmesh doesn't have the "NORMAL" attribute
+        }
+        
 
-        int textureId=Mesh.attributes.at("TEXCORD_0");
-        texture_ptr=getByte(model,uv_stride,sizeof(glm::vec3),uv_stride);
+        int textureId=Mesh.attributes.at("TEXCOORD_0");
+        if(textureId){
+            texture_ptr=getByte(model,textureId,sizeof(glm::vec2),uv_stride);// this if clause is to avoid error if a particularmesh doesn't have the "TEXTURE" attribute
+        }
+        
 
         mesh_vertices.resize(totalVerticesMesh);
 
@@ -118,7 +126,7 @@ namespace{
             //shall only store the numeric int/float values  so we need to convert them andget the actual data only using the 
             //converion  *reinterpret_cast<const glm::vec3*>
             mesh_vertices[i].normal= *reinterpret_cast<const glm::vec3*>(norm_ptr+i*norm_stride);
-            mesh_vertices[i].uv= *reinterpret_cast<const glm::vec3*>(texture_ptr+i* uv_stride);
+            mesh_vertices[i].uv= *reinterpret_cast<const glm::vec2*>(texture_ptr+i* uv_stride);
 
             mesh_vertices[i].texture_index=0.0f; //no need we will get it from the descriptor set in the shader file
 
@@ -127,6 +135,49 @@ namespace{
         return mesh_vertices;
     
     }
+
+    //now we need to get the indices of the vertices from the tinygltf::porimitive for particular meshes
+
+    std::vector<uint32_t>get_Indices_of_a_Mesh(const tinygltf::Model& model,const tinygltf::Primitive& Mesh,std::vector<Vertex> vertices){
+        size_t vertexCount=vertices.size();
+
+        std::vector<uint32_t> mesh_indices;
+
+        if(Mesh.indices<0){ //in case their is no indices for the particular mesh
+            mesh_indices.resize(vertexCount);
+            for(uint32_t i=0;i<vertexCount;++i){
+                mesh_indices[i]=i;
+            }
+            return mesh_indices; //let's hope this case doesn't come
+        }        
+        //else
+        size_t indices_stride=0;
+        //now getting where in the model->accessor the indices for a mesh is stored
+        const auto& id=Mesh.indices;
+        // then getting the accessor object to that id of that particular mesh
+        const tinygltf::Accessor& accId_object = model.accessors[id]; //this holds all the info regarding the offset and the type of the indices in the indices buffer
+        //now getting the pointer to that first byte of the indices buffer
+        const unsigned char* indices_ptr=getByte(model,id,0,indices_stride);
+
+        mesh_indices.resize(accId_object.count); //resixing the final vector to the no of indices in the  indices bufer of this mesh
+        for(uint32_t i=0;i<accId_object.count;++i){
+            if(accId_object.componentType==TINYGLTF_COMPONENT_TYPE_UNSIGNED_INT){
+                mesh_indices[i]= reinterpret_cast<const uint32_t*>(indices_ptr)[i];
+
+            }
+            else if(accId_object.componentType==TINYGLTF_COMPONENT_TYPE_UNSIGNED_SHORT){
+                mesh_indices[i]=reinterpret_cast<const uint32_t*>(indices_ptr)[i];
+
+            }
+            else{
+                mesh_indices[i]=indices_ptr[i];
+            }
+        }
+
+        return mesh_indices;
+    }    
+
+
 
 
 
