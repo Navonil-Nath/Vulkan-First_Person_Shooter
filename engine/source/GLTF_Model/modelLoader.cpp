@@ -300,6 +300,14 @@ GltfModel::GltfModel(VkDevice device,VkPhysicalDevice physicalDevice,const std::
 }
 
 void GltfModel::Draw(VkCommandBuffer& cmdBuffer,VkPipelineLayout pipelineLayout,glm::mat4 worldMatrix){
+
+    //---very importent to note----------------------------------
+
+
+    //this Draw() function doesn't draw the entire kodel at a time  it draws the model slowlly one mesh at a time
+
+
+
     for(GltfPrimitive& primitive: all_model_meshes){
         //this will loop through all the meshes of the model and draw them one by one to the gpu world with accuate positioning with the help of 
         //the worldMatrix

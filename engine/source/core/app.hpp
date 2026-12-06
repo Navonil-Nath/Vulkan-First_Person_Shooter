@@ -121,7 +121,7 @@ class App{
         void RecordBackroomsSecondaryCommandBuffer(VkCommandBuffer backroomsBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);  
         void RecordFpsSecondaryCommandBuffer(VkCommandBuffer fpsBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
         void RecordSponzaSecondaryCommandBuffer(VkCommandBuffer sponzaBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
-        void RecordDamagedHelmet(VkCommandBuffer enemyBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
+        void RecordDamagedHelmet(VkCommandBuffer helmetBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
         void DrawFrame();
 
         //-----------------------------------------------
