@@ -557,26 +557,26 @@ App::App(){
 
                 //------------------------enemy model----------------------------------------
 
-    enemy_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/enemy_model/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    enemy_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/enemy_model/scene.gltf", *m_enemy_model_secondary_cmdbuffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
     //---------------------------------------------------------------------------
 
                     //------------------------fps model------------------------------------
-    fps_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/fps_shooter/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    fps_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/fps_shooter/scene.gltf",*m_fps_secondary_cmdbuffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
 
     //---------------------------------------------------------------------
 
                     //--------------------------backrooms enviroment---------------------
-    backrooms_enviroment=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/backrooms_enviroment/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    backrooms_enviroment=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/backrooms_enviroment/scene.gltf", *m_backrooms_secondary_cmdbuffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
 
     //-------------------------------------------------------------------
 
                   //---sponza model--------------------------------------------
-    sponza=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/sponza_palace/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    sponza=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/sponza_palace/scene.gltf",*sponza_command_buffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
 
     //--------------------------------------------------------------------------------------------------
     
                 //---------Damaged_helmet model------------------------------------------------
-    damaged_helmet=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/damaged_helmet/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    damaged_helmet=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/damaged_helmet/scene.gltf",*damaged_helmet_buffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
     //--------------------------------------------------------------------------------------
     //------------2d layer-----------------------------------------------
     m_app2d_layer=std::make_unique<App2DLayer>(m_logical_device->get(),m_physical_Device->get());
