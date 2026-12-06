@@ -99,6 +99,10 @@ void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input 
     if(glfwGetKey(window,GLFW_KEY_S)==GLFW_PRESS)m_position-=flat_Vector*sync_speed; 
     if(glfwGetKey(window,GLFW_KEY_D)==GLFW_PRESS)m_position+=right_vector*sync_speed; 
     if(glfwGetKey(window,GLFW_KEY_A)==GLFW_PRESS)m_position-=right_vector*sync_speed; 
+
+    //--------adding the move up pressing e functionality
+    if(glfwGetKey(window,GLFW_KEY_E)==GLFW_PRESS)m_position+=globalUp*sync_speed;
+    if(glfwGetKey(window,GLFW_KEY_Z)==GLFW_PRESS)m_position-=globalUp*sync_speed;    
   
     //jump
     if(glfwGetKey(window,GLFW_KEY_SPACE)==GLFW_PRESS && isGrounded){
