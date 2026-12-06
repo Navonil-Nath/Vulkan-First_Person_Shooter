@@ -92,6 +92,8 @@ class App{
         std::unique_ptr<CommandBuffer>m_enemy_model_secondary_cmdbuffer_handle;
         std::unique_ptr<CommandBuffer>m_backrooms_secondary_cmdbuffer_handle;
         std::unique_ptr<CommandBuffer>m_fps_secondary_cmdbuffer_handle;
+        std::unique_ptr<CommandBuffer>sponza_command_buffer_handle;
+        std::unique_ptr<CommandBuffer>damaged_helmet_buffer_handle;
         std::unique_ptr<CommandBuffer>m_ui_secondary_cmdbuffer_handle;//this is the command buffer on which to be rocorded for the ui
         std::unique_ptr<SyncObjects>m_sync_objects;
         std::unique_ptr<Camera>m_camera;
@@ -114,7 +116,12 @@ class App{
         void RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex); //this is where we will record per frame commands (MAIN THREAD)
         void RecordCubeSecondaryBuffer(VkCommandBuffer cubeBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
         void RecordSkyboxSecondaryBuffer(VkCommandBuffer skyboxBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);  
-        void RecordRectUiSecondaryBuffer(VkCommandBuffer uiBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);      
+        void RecordRectUiSecondaryBuffer(VkCommandBuffer uiBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);  
+        void RecordEnemySecondaryCommandBuffer(VkCommandBuffer enemyBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo); 
+        void RecordBackroomsSecondaryCommandBuffer(VkCommandBuffer backroomsBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);  
+        void RecordFpsSecondaryCommandBuffer(VkCommandBuffer fpsBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
+        void RecordSponzaSecondaryCommandBuffer(VkCommandBuffer sponzaBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
+        void RecordDamagedHelmet(VkCommandBuffer enemyBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
         void DrawFrame();
 
         //-----------------------------------------------
@@ -175,15 +182,38 @@ class App{
         
         //-----------------enemy model---------------------------------------------
         std::unique_ptr<GltfModel>enemy_model;
+        std::unique_ptr<VkDescriptorSetLayout>enemy_model_set_layout;
+        std::unique_ptr<DescriptorSet>enemy_model_set;
+        std::unique_ptr<GraphicsPipeline>enemy_pipeline;
         //-------------------------------------------------------------------------
 
         //------------------fps modeel--------------------------------------------
         std::unique_ptr<GltfModel>fps_model;
+        std::unique_ptr<VkDescriptorSetLayout> fps_model_set_layout;
+        std::unique_ptr<DescriptorSet>fps_model_set;
+        std::unique_ptr<GraphicsPipeline>fps_pipeline;
         //------------------------------------------------------------------------
 
         //--------------------backrooms model-------------------------------------
         std::unique_ptr<GltfModel>backrooms_enviroment;
+        std::unique_ptr<VkDescriptorSetLayout> backrooms_set_layout;
+        std::unique_ptr<DescriptorSet>backrooms_set;
+        std::unique_ptr<GraphicsPipeline>backrooms_pipeline;
         //------------------------------------------------------------------------
+
+        //-----------sponza-------------------------------------------------------
+        std::unique_ptr<GltfModel>sponza;
+        std::unique_ptr<VkDescriptorSetLayout>sponza_set_layout;
+        std::unique_ptr<DescriptorSet>sponza_set;
+        std::unique_ptr<GraphicsPipeline>sponza_pipeline;
+        //------------------------------------------------------------------------
+
+        //------------Damaged Helmet---------------------------------------------
+        std::unique_ptr<GltfModel>damaged_helmet;
+        std::unique_ptr<VkDescriptorSetLayout> damaged_helmet_layout;
+        std::unique_ptr<DescriptorSet>damaged_helmet_set;
+        std::unique_ptr<GraphicsPipeline>damaged_helmet_pipeline;
+        //----------------------------------------------------------------------
 
         //---------2D layer -uis--------------------------------------------------------
         std::unique_ptr<App2DLayer>m_app2d_layer; //this shall draw all the 2d objects on the screen

@@ -380,11 +380,11 @@ void GltfModel::ProcessNode(int nodeId,VkSampler sampler,VkDescriptorSetLayout s
 
         }//primitive
 
-        //now to run the same process for all the child nodes of this node
-        for(int child_node:node.children){
-            ProcessNode(child_node,sampler,set_layout,set_pool,matrix);
-        }
     }//node
+            //now to run the same process for all the child nodes of this node
+    for(int child_node:node.children){
+        ProcessNode(child_node,sampler,set_layout,set_pool,matrix);
+    }
 
 }
 
