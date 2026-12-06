@@ -34,6 +34,7 @@ struct GltfPrimitive{
 //each mesh has its own vertex buffer,index buffer and textures
 std::unique_ptr<VertexBuffer> mesh_vertices;
 std::unique_ptr<IndexBuffer>mesh_indices;
+
 std::unique_ptr<DescriptorSet>model_textures_set;
 glm::mat4 local_node_transform{1.0f};
 glm::vec4 baseColorFactor{1.0f};

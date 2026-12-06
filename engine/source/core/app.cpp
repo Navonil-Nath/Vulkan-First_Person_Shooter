@@ -86,6 +86,41 @@ void App::RecordRectUiSecondaryBuffer(VkCommandBuffer uiBuffer,const VkCommandBu
 }
 
 
+//--------------------buffer recording for the enemy model------------
+
+
+//-------------------------------------------------------------------
+
+
+//---------------------buffer recording for the backrooms model----------------
+
+
+
+//---------------------------------------------------------------------------
+
+
+
+//-----------------------------buffer recording for the sponza model------------
+
+
+
+
+//-----------------------------------------------------------------------------
+
+
+//------------------------buffer recording for the fps shooter model--------------
+
+
+//-----------------------------------------------------------------------------
+
+//------------------------buffer recording for the damaged helmet model---------------
+
+
+//----------------------------------------------------------------------------------
+
+
+
+
                         //main Thread buffer Recording                
 void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
 
@@ -258,6 +293,8 @@ App::App(){
     m_skybox_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT); //worker thread 2 command handle and pool
     m_enemy_model_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_backrooms_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
+    sponza_command_buffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
+    damaged_helmet_buffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_fps_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_ui_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_sync_objects=std::make_unique<SyncObjects>(MAX_FRAMES_IN_FLIGHT,m_logical_device->get());
@@ -359,23 +396,26 @@ App::App(){
     activeLayouts.push_back(skybox_descriptorSet_layout->get());
     //------skyBox descriptor set creating------------------------>
 
+    //---------------gltf models binding Descriptor-----------------------------------------------
+    std::vector<VkDescriptorSetLayoutBinding>gltf_model_layout_binding(3);
+    for(uint32_t binding=0;binding<3;++binding){
+        gltf_model_layout_binding[binding].binding=binding;
+        gltf_model_layout_binding[binding].descriptorType=VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        gltf_model_layout_binding[binding].descriptorCount=1;
+        gltf_model_layout_binding[binding].stageFlags=VK_SHADER_STAGE_FRAGMENT_BIT; //since textures only
 
-    //------------------------enemy model----------------------------------------
+        gltf_model_layout_binding[binding].pImmutableSamplers=nullptr;
 
-    enemy_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/enemy_model/scene.gltf");
-    //---------------------------------------------------------------------------
+    }
 
-    //------------------------fps model------------------------------------
-    fps_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/fps_shooter/scene.gltf");
+            //now making the gltf model descritpor set layout
 
-    //---------------------------------------------------------------------
+    gltf_models_set_layout=std::make_unique<DescriptorSetLayout>(m_logical_device->get(),gltf_model_layout_binding);
+    //making the descriptor set holding the textures of the gltf models at set 3
+    activeLayouts.push_back(gltf_models_set_layout->get());
 
-    //--------------------------backrooms enviroment---------------------
-    backrooms_enviroment=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/backrooms_enviroment/scene.gltf");
 
-    //-------------------------------------------------------------------
-    //------------2d layer-----------------------------------------------
-    m_app2d_layer=std::make_unique<App2DLayer>(m_logical_device->get(),m_physical_Device->get());
+    //---------------------------------------------------------------------------------------------
 
 
     //------------------------
@@ -387,12 +427,55 @@ App::App(){
     cube_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"base.vert.spv","base.frag.spv",false);
 
     skybox_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"skybox.vert.spv","skybox.frag.spv",true);
+    enemy_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"enemy_model.vert.spv","enemy_model.frag.spv",false);
+    fps_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"fps_model.vert.spv","fps_model.frag.spv",false);
+    backrooms_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"backrooms.vert.spv","backrooms.frag.spv",false);
+    sponza_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"sponza.vert.spv","sponza.frag.spv",false);
+    damaged_helmet_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"damaged_helmet.vert.spv","damaged_helmet.frag.spv",false);
     rect_ui_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"2dui.vert.spv","2dui.frag.spv",false);
     //-------------------------------------------------------------
+
+    //---------------getting the seperate command handles for each model and erc---------------------
     m_command_handle->allocateCommandBuffers(MAX_FRAMES_IN_FLIGHT);  //main thread command buffers
     m_cube_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 1 buffers
     m_skybox_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 2 buffers
     m_ui_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT); //worker thread 3's buffer
+    m_enemy_model_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
+    m_backrooms_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
+    sponza_command_buffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
+    damaged_helmet_buffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
+    m_fps_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
+
+    //------------now loading all the gltfmodels vertices(into GPU),indices(into GPU),textures(into VRAM) and descriptors->into their sets-------------
+
+
+                //------------------------enemy model----------------------------------------
+
+    enemy_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/enemy_model/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    //---------------------------------------------------------------------------
+
+                    //------------------------fps model------------------------------------
+    fps_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/fps_shooter/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+
+    //---------------------------------------------------------------------
+
+                    //--------------------------backrooms enviroment---------------------
+    backrooms_enviroment=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/backrooms_enviroment/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+
+    //-------------------------------------------------------------------
+
+                  //---sponza model--------------------------------------------
+    sponza=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/sponza_palace/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+
+    //--------------------------------------------------------------------------------------------------
+    
+                //---------Damaged_helmet model------------------------------------------------
+    damaged_helmet=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/damaged_helmet/scene.gltf",m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
+    //--------------------------------------------------------------------------------------
+    //------------2d layer-----------------------------------------------
+    m_app2d_layer=std::make_unique<App2DLayer>(m_logical_device->get(),m_physical_Device->get());
+    //----------------------------------------------------------------------------------------------------------------------------
+
 
 }
 

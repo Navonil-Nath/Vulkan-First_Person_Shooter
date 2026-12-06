@@ -179,39 +179,34 @@ class App{
         
 
         //----------------SkyBox descriptors----------------------------------------
+
+
+        //-----------------gltf models Descriptor Layout--------------------------------------
+        std::unique_ptr<DescriptorSetLayout>gltf_models_set_layout;        
+        //-------------------------------------------------------------------------------------
         
         //-----------------enemy model---------------------------------------------
         std::unique_ptr<GltfModel>enemy_model;
-        std::unique_ptr<VkDescriptorSetLayout>enemy_model_set_layout;
-        std::unique_ptr<DescriptorSet>enemy_model_set;
         std::unique_ptr<GraphicsPipeline>enemy_pipeline;
         //-------------------------------------------------------------------------
 
         //------------------fps modeel--------------------------------------------
         std::unique_ptr<GltfModel>fps_model;
-        std::unique_ptr<VkDescriptorSetLayout> fps_model_set_layout;
-        std::unique_ptr<DescriptorSet>fps_model_set;
         std::unique_ptr<GraphicsPipeline>fps_pipeline;
         //------------------------------------------------------------------------
 
         //--------------------backrooms model-------------------------------------
         std::unique_ptr<GltfModel>backrooms_enviroment;
-        std::unique_ptr<VkDescriptorSetLayout> backrooms_set_layout;
-        std::unique_ptr<DescriptorSet>backrooms_set;
         std::unique_ptr<GraphicsPipeline>backrooms_pipeline;
         //------------------------------------------------------------------------
 
         //-----------sponza-------------------------------------------------------
         std::unique_ptr<GltfModel>sponza;
-        std::unique_ptr<VkDescriptorSetLayout>sponza_set_layout;
-        std::unique_ptr<DescriptorSet>sponza_set;
         std::unique_ptr<GraphicsPipeline>sponza_pipeline;
         //------------------------------------------------------------------------
 
         //------------Damaged Helmet---------------------------------------------
         std::unique_ptr<GltfModel>damaged_helmet;
-        std::unique_ptr<VkDescriptorSetLayout> damaged_helmet_layout;
-        std::unique_ptr<DescriptorSet>damaged_helmet_set;
         std::unique_ptr<GraphicsPipeline>damaged_helmet_pipeline;
         //----------------------------------------------------------------------
 

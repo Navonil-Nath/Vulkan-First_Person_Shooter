@@ -373,7 +373,7 @@ void GltfModel::ProcessNode(int nodeId,VkSampler sampler,VkDescriptorSetLayout s
 
             //now we had filled all the attributes of this primitive so we will push it to the all_model_meshes
 
-            all_model_meshes.push_back(to_fill_primitive);
+            all_model_meshes.push_back(std::move(to_fill_primitive)); //as the to_fill_primitive is a std::unique_ptr
 
 
 
