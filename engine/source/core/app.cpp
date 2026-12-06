@@ -96,7 +96,7 @@ void App::RecordEnemySecondaryCommandBuffer(VkCommandBuffer enemyBuffer,const Vk
     vkBeginCommandBuffer(enemyBuffer,&beginInfo);
     vkCmdBindPipeline(enemyBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,enemy_pipeline->get());
 
-    std::array<VkDescriptorSet,4>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
+    std::array<VkDescriptorSet,3>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
     vkCmdBindDescriptorSets(enemyBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,m_pipeline_layout->get(),0,static_cast<uint32_t>(descriptorSets.size()),descriptorSets.data(),0,nullptr);
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
@@ -109,6 +109,8 @@ void App::RecordEnemySecondaryCommandBuffer(VkCommandBuffer enemyBuffer,const Vk
 
     glm::mat4 secondPosition=glm::translate(glm::mat4{1.0f},glm::vec3(-3.0f,0.0f,0.0f));
     enemy_model->Draw(enemyBuffer,m_pipeline_layout->get(),secondPosition);
+
+    vkEndCommandBuffer(enemyBuffer);
 
 }
 //-------------------------------------------------------------------
@@ -123,14 +125,16 @@ void App::RecordBackroomsSecondaryCommandBuffer(VkCommandBuffer backroomsBuffer,
     beginInfo.pInheritanceInfo=&inheritanceInfo;
 
     vkBeginCommandBuffer(backroomsBuffer,&beginInfo);
-    vkCmdBindPipeline(backroomsBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,enemy_pipeline->get());
+    vkCmdBindPipeline(backroomsBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,backrooms_pipeline->get());
 
-    std::array<VkDescriptorSet,4>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
+    std::array<VkDescriptorSet,3>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
     vkCmdBindDescriptorSets(backroomsBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,m_pipeline_layout->get(),0,static_cast<uint32_t>(descriptorSets.size()),descriptorSets.data(),0,nullptr);
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(8.0f,4.0f,-8.4f));
     enemy_model->Draw(backroomsBuffer,m_pipeline_layout->get(),worldPosition);
+
+    vkEndCommandBuffer(backroomsBuffer);
 
 }
 
@@ -146,14 +150,16 @@ void App::RecordSponzaSecondaryCommandBuffer(VkCommandBuffer sponzaBuffer,const 
     beginInfo.pInheritanceInfo=&inheritanceInfo;
 
     vkBeginCommandBuffer(sponzaBuffer,&beginInfo);
-    vkCmdBindPipeline(sponzaBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,enemy_pipeline->get());
+    vkCmdBindPipeline(sponzaBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,sponza_pipeline->get());
 
-    std::array<VkDescriptorSet,4>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
+    std::array<VkDescriptorSet,3>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
     vkCmdBindDescriptorSets(sponzaBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,m_pipeline_layout->get(),0,static_cast<uint32_t>(descriptorSets.size()),descriptorSets.data(),0,nullptr);
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(8.0f,0.0f,-7.4f));
     enemy_model->Draw(sponzaBuffer,m_pipeline_layout->get(),worldPosition);
+
+    vkEndCommandBuffer(sponzaBuffer);
 }
 
 
@@ -168,14 +174,16 @@ void App::RecordFpsSecondaryCommandBuffer(VkCommandBuffer fpsBuffer,const VkComm
     beginInfo.pInheritanceInfo=&inheritanceInfo;
 
     vkBeginCommandBuffer(fpsBuffer,&beginInfo);
-    vkCmdBindPipeline(fpsBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,enemy_pipeline->get());
+    vkCmdBindPipeline(fpsBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,fps_pipeline->get());
 
-    std::array<VkDescriptorSet,4>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
+    std::array<VkDescriptorSet,3>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
     vkCmdBindDescriptorSets(fpsBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,m_pipeline_layout->get(),0,static_cast<uint32_t>(descriptorSets.size()),descriptorSets.data(),0,nullptr);
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(9.0f,11.0f,-8.4f));
     enemy_model->Draw(fpsBuffer,m_pipeline_layout->get(),worldPosition);
+
+    vkEndCommandBuffer(fpsBuffer);
 
 }
 
@@ -190,14 +198,16 @@ void App::RecordDamagedHelmet(VkCommandBuffer helmetBuffer,const VkCommandBuffer
     beginInfo.pInheritanceInfo=&inheritanceInfo;
 
     vkBeginCommandBuffer(helmetBuffer,&beginInfo);
-    vkCmdBindPipeline(helmetBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,enemy_pipeline->get());
+    vkCmdBindPipeline(helmetBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,damaged_helmet_pipeline->get());
 
-    std::array<VkDescriptorSet,4>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
+    std::array<VkDescriptorSet,3>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
     vkCmdBindDescriptorSets(helmetBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,m_pipeline_layout->get(),0,static_cast<uint32_t>(descriptorSets.size()),descriptorSets.data(),0,nullptr);
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(12.0f,5.0f,-6.4f));
     enemy_model->Draw(helmetBuffer,m_pipeline_layout->get(),worldPosition);
+
+    vkEndCommandBuffer(helmetBuffer);
 
 }
 //----------------------------------------------------------------------------------

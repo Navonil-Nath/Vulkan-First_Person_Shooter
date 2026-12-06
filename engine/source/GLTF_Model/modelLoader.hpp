@@ -114,7 +114,7 @@ class GltfModel{
 
    glm::mat4 localTransformMat{1.0f};
    TextureDescriptor gltf_texture_descriptor;
-   std::vector<GltfPrimitive>get_all_meshes(){return all_model_meshes;}
+   std::vector<GltfPrimitive>& get_all_meshes(){return all_model_meshes;}
 
     private:
 
