@@ -245,6 +245,11 @@ void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
     VkCommandBuffer cubeBuffer_= m_cube_secondary_cmdbuffer_handle->getBuffer()[current_frame];
     VkCommandBuffer skyboxBuffer_=m_skybox_secondary_cmdbuffer_handle->getBuffer()[current_frame];
     VkCommandBuffer Rectui_buffer=m_ui_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer enemy_buffer=m_enemy_model_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer helmet_buffer=damaged_helmet_buffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer fps_buffer=m_fps_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer sponza_buffer=sponza_command_buffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer backrooms_buffer= m_backrooms_secondary_cmdbuffer_handle->getBuffer()[current_frame]; 
 
 
 
@@ -252,19 +257,36 @@ void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
     vkResetCommandBuffer(cubeBuffer_,0);
     vkResetCommandBuffer(skyboxBuffer_,0);
     vkResetCommandBuffer(Rectui_buffer,0);
+    vkResetCommandBuffer(enemy_buffer,0);
+    vkResetCommandBuffer(helmet_buffer,0);
+    vkResetCommandBuffer(fps_buffer,0);
+    vkResetCommandBuffer(sponza_buffer,0);
+    vkResetCommandBuffer(backrooms_buffer,0);
+
 
     //start writting on thsoe  command buffers
     std::future cube_return=std::async(std::launch::async,&App::RecordCubeSecondaryBuffer,this,cubeBuffer_,inheritanceInfo);
     std::future skybox_return=std::async(std::launch::async,&App::RecordSkyboxSecondaryBuffer,this,skyboxBuffer_,inheritanceInfo);
     std::future rect_ui_return=std::async(std::launch::async,&App::RecordRectUiSecondaryBuffer,this,Rectui_buffer,inheritanceInfo);
+    std::future enemy_model_recording=std::async(std::launch::async,&App::RecordEnemySecondaryCommandBuffer,this,enemy_buffer,inheritanceInfo);
+    std::future fps_model_recording=std::async(std::launch::async,&App::RecordFpsSecondaryCommandBuffer,this,fps_buffer,inheritanceInfo);
+    std::future backrooms_model_recording=std::async(std::launch::async,&App::RecordBackroomsSecondaryCommandBuffer,this,backrooms_buffer,inheritanceInfo);
+    std::future sponza_model_recording=std::async(std::launch::async,&App::RecordSponzaSecondaryCommandBuffer,this,sponza_buffer,inheritanceInfo);
+    std::future helmet_model_recording=std::async(std::launch::async,&App::RecordDamagedHelmet,this,helmet_buffer,inheritanceInfo);
+    
 
     //wait for the cpu to finish writting commands on these two buffers
     cube_return.get();
     skybox_return.get();
     rect_ui_return.get();
+    enemy_model_recording.get();
+    fps_model_recording.get();
+    backrooms_model_recording.get();
+    sponza_model_recording.get();
+    helmet_model_recording.get();    
 
     //execute all the secondary command buffers inside this main command buffer by the main thread
-    std::array<VkCommandBuffer,3>secondary_buffers={cubeBuffer_,skyboxBuffer_,Rectui_buffer};
+    std::array<VkCommandBuffer,8>secondary_buffers={cubeBuffer_,skyboxBuffer_,Rectui_buffer,enemy_buffer,fps_buffer,helmet_buffer,sponza_buffer,backrooms_buffer};
     vkCmdExecuteCommands(buffer,static_cast<uint32_t>(secondary_buffers.size()),secondary_buffers.data());
 
     vkCmdEndRenderPass(buffer);
