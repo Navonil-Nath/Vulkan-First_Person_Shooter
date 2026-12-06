@@ -132,7 +132,7 @@ void App::RecordBackroomsSecondaryCommandBuffer(VkCommandBuffer backroomsBuffer,
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(8.0f,4.0f,-8.4f));
-    enemy_model->Draw(backroomsBuffer,m_pipeline_layout->get(),worldPosition);
+    backrooms_enviroment->Draw(backroomsBuffer,m_pipeline_layout->get(),worldPosition);
 
     vkEndCommandBuffer(backroomsBuffer);
 
@@ -157,7 +157,7 @@ void App::RecordSponzaSecondaryCommandBuffer(VkCommandBuffer sponzaBuffer,const 
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(8.0f,0.0f,-7.4f));
-    enemy_model->Draw(sponzaBuffer,m_pipeline_layout->get(),worldPosition);
+    sponza->Draw(sponzaBuffer,m_pipeline_layout->get(),worldPosition);
 
     vkEndCommandBuffer(sponzaBuffer);
 }
@@ -181,7 +181,7 @@ void App::RecordFpsSecondaryCommandBuffer(VkCommandBuffer fpsBuffer,const VkComm
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(9.0f,11.0f,-8.4f));
-    enemy_model->Draw(fpsBuffer,m_pipeline_layout->get(),worldPosition);
+    fps_model->Draw(fpsBuffer,m_pipeline_layout->get(),worldPosition);
 
     vkEndCommandBuffer(fpsBuffer);
 
@@ -205,7 +205,7 @@ void App::RecordDamagedHelmet(VkCommandBuffer helmetBuffer,const VkCommandBuffer
 
     //specifying the enemy model's position --?by now the ubo's view,projection matrices turned the 3d model into a 2d picture
     glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(12.0f,5.0f,-6.4f));
-    enemy_model->Draw(helmetBuffer,m_pipeline_layout->get(),worldPosition);
+    damaged_helmet->Draw(helmetBuffer,m_pipeline_layout->get(),worldPosition);
 
     vkEndCommandBuffer(helmetBuffer);
 
