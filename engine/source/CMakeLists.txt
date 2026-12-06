@@ -116,6 +116,8 @@ if(GLSLC)
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/enemy_model.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/enemy_model.frag.spv
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/sponza.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/sponza.vert.spv
         COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/sponza.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/sponza.frag.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/fps_model.vert -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/fps_model.vert.spv
+        COMMAND ${GLSLC} ${CMAKE_SOURCE_DIR}/engine/shaders/fps_model.frag -o $<TARGET_FILE_DIR:${PROJECT_NAME}>/fps_model.frag.spv
         COMMENT "compiling the shaders....."
     )
 
