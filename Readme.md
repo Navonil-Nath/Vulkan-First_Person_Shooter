@@ -120,6 +120,19 @@ cd Release
 -  `Bullet physics library` is integrated but not used. It Will be when i will implemnt the collision detection system.
 -  `Uniform Buffer Object` currentlly contains a **bones[200]** matrix it will be used when applying the colission detection and gpu skinning ie `gltf node animation actions`. 
 
+## Future Goals:
+- Want to Introduce `lightting`.
+- `Shadow Mapping`.
+- Object to Object and bullet shot to object `collision` detection systeam. In the engine's </br>
+  **GltfModel()** class i had the **minimal bounding** box system initiated,but left to be implemented</br>
+  later for the **Collision Detection**.
+  
+- Want to introduce `First person shooter mechanics`.
+- `Enemy navigation` and `Attack` AI probablly going to use `Djikstra Algorithmn` as a **Path Finding Algorithmn**.
+- `Enemy Detection` system is also in thought to being implemented.
+- Want to introduce `Enemy health Damage` and `user Health Damage` systems.
+- And Many more.
+
 
 
 
