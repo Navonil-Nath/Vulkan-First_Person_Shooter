@@ -46,8 +46,8 @@ void Camera::ProcessInput(GLFWwindow* window,float deltaTime){//takes the input 
         m_cursorMode=!m_cursorMode; //using nemonics to maintain cocnsistency acress frames
         //this shall chage the modes from cursor to free rotate everytime 'l ' is pressed
     }
-    is_L_pressed=lPressed;
-    if(m_cursorMode){
+    
+    if(m_cursorMode==true){
         glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_NORMAL);
         isFirstFrame=true; //this shall avoid abrut change of angles while swapping between cursor modes
         return;

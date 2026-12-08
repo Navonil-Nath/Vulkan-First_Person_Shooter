@@ -94,6 +94,7 @@ class App{
         std::unique_ptr<CommandBuffer>m_fps_secondary_cmdbuffer_handle;
         std::unique_ptr<CommandBuffer>sponza_command_buffer_handle;
         std::unique_ptr<CommandBuffer>damaged_helmet_buffer_handle;
+        std::unique_ptr<CommandBuffer>kimera_model_Secondarybuffer_handle;
         std::unique_ptr<CommandBuffer>m_ui_secondary_cmdbuffer_handle;//this is the command buffer on which to be rocorded for the ui
         std::unique_ptr<SyncObjects>m_sync_objects;
         std::unique_ptr<Camera>m_camera;
@@ -122,6 +123,7 @@ class App{
         void RecordFpsSecondaryCommandBuffer(VkCommandBuffer fpsBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
         void RecordSponzaSecondaryCommandBuffer(VkCommandBuffer sponzaBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
         void RecordDamagedHelmet(VkCommandBuffer helmetBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo);
+        void RecordKimeraSecondaryCommandBuffer(VkCommandBuffer kimeraBuffer,const VkCommandBufferInheritanceInfo& insheritanceInfo);
         void DrawFrame();
 
         //-----------------------------------------------
@@ -208,6 +210,11 @@ class App{
         //------------Damaged Helmet---------------------------------------------
         std::unique_ptr<GltfModel>damaged_helmet;
         std::unique_ptr<GraphicsPipeline>damaged_helmet_pipeline;
+        //----------------------------------------------------------------------
+
+        //------------Kimera model----------------------------------------------
+        std::unique_ptr<GltfModel>kimera_model;
+        std::unique_ptr<GraphicsPipeline>kimera_model_pipeline;
         //----------------------------------------------------------------------
 
         //---------2D layer -uis--------------------------------------------------------

@@ -213,6 +213,34 @@ void App::RecordDamagedHelmet(VkCommandBuffer helmetBuffer,const VkCommandBuffer
 //----------------------------------------------------------------------------------
 
 
+//-----------------------Buffer recording on the worker thread for the Kimera car model--------------------
+
+void App::RecordKimeraSecondaryCommandBuffer(VkCommandBuffer kimeraBuffer,const VkCommandBufferInheritanceInfo& inheritanceInfo){
+    VkCommandBufferBeginInfo beginInfo{};
+    beginInfo.sType=VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    beginInfo.flags=VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT;
+    beginInfo.pInheritanceInfo=&inheritanceInfo;
+    
+    vkBeginCommandBuffer(kimeraBuffer,&beginInfo);
+    vkCmdBindPipeline(kimeraBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,kimera_model_pipeline->get());
+
+    std::array<VkDescriptorSet,3>descriptorSets={cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()};
+    vkCmdBindDescriptorSets(kimeraBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,m_pipeline_layout->get(),0,static_cast<uint32_t>(descriptorSets.size()),descriptorSets.data(),0,nullptr);
+
+    //model's position in the world
+    glm::mat4 worldPosition=glm::translate(glm::mat4{1.0f},glm::vec3(8.0f,0.0f,-7.4f));
+    worldPosition=glm::scale(worldPosition,glm::vec3(100.0f));
+    kimera_model->Draw(kimeraBuffer,m_pipeline_layout->get(),worldPosition);
+    vkEndCommandBuffer(kimeraBuffer);
+}
+
+
+
+
+
+//--------------------------------------------------------------------------------------------------------
+
+
 
 
                         //main Thread buffer Recording                
@@ -252,57 +280,60 @@ void App::RecordCommandBuffer(VkCommandBuffer buffer,uint32_t imageIndex){
 
 
     //getting the handles to the secondary command buffers
-    VkCommandBuffer cubeBuffer_= m_cube_secondary_cmdbuffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer skyboxBuffer_=m_skybox_secondary_cmdbuffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer Rectui_buffer=m_ui_secondary_cmdbuffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer enemy_buffer=m_enemy_model_secondary_cmdbuffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer helmet_buffer=damaged_helmet_buffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer fps_buffer=m_fps_secondary_cmdbuffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer sponza_buffer=sponza_command_buffer_handle->getBuffer()[current_frame];
-    VkCommandBuffer backrooms_buffer= m_backrooms_secondary_cmdbuffer_handle->getBuffer()[current_frame]; 
+    //VkCommandBuffer cubeBuffer_= m_cube_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer skyboxBuffer_=m_skybox_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer Rectui_buffer=m_ui_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer enemy_buffer=m_enemy_model_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer helmet_buffer=damaged_helmet_buffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer fps_buffer=m_fps_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer sponza_buffer=sponza_command_buffer_handle->getBuffer()[current_frame];
+    //VkCommandBuffer backrooms_buffer= m_backrooms_secondary_cmdbuffer_handle->getBuffer()[current_frame];
+    VkCommandBuffer kimera_record_bufer=kimera_model_Secondarybuffer_handle->getBuffer()[current_frame];
 
 
 
     //reset any prev commands on those buffers
-    vkResetCommandBuffer(cubeBuffer_,0);
-    vkResetCommandBuffer(skyboxBuffer_,0);
-    vkResetCommandBuffer(Rectui_buffer,0);
-    vkResetCommandBuffer(enemy_buffer,0);
-    vkResetCommandBuffer(helmet_buffer,0);
-    vkResetCommandBuffer(fps_buffer,0);
-    vkResetCommandBuffer(sponza_buffer,0);
-    vkResetCommandBuffer(backrooms_buffer,0);
+    //vkResetCommandBuffer(cubeBuffer_,0);
+    //vkResetCommandBuffer(skyboxBuffer_,0);
+    //vkResetCommandBuffer(Rectui_buffer,0);
+    //vkResetCommandBuffer(enemy_buffer,0);
+    //vkResetCommandBuffer(helmet_buffer,0);
+    //vkResetCommandBuffer(fps_buffer,0);
+    //vkResetCommandBuffer(sponza_buffer,0);
+    //vkResetCommandBuffer(backrooms_buffer,0);
+    vkResetCommandBuffer(kimera_record_bufer,0);
 
 
     //start writting on thsoe  command buffers
-    std::future cube_return=std::async(std::launch::async,&App::RecordCubeSecondaryBuffer,this,cubeBuffer_,inheritanceInfo);
-    std::future skybox_return=std::async(std::launch::async,&App::RecordSkyboxSecondaryBuffer,this,skyboxBuffer_,inheritanceInfo);
-    std::future rect_ui_return=std::async(std::launch::async,&App::RecordRectUiSecondaryBuffer,this,Rectui_buffer,inheritanceInfo);
-    std::future enemy_model_recording=std::async(std::launch::async,&App::RecordEnemySecondaryCommandBuffer,this,enemy_buffer,inheritanceInfo);
-    std::future fps_model_recording=std::async(std::launch::async,&App::RecordFpsSecondaryCommandBuffer,this,fps_buffer,inheritanceInfo);
-    std::future backrooms_model_recording=std::async(std::launch::async,&App::RecordBackroomsSecondaryCommandBuffer,this,backrooms_buffer,inheritanceInfo);
-    std::future sponza_model_recording=std::async(std::launch::async,&App::RecordSponzaSecondaryCommandBuffer,this,sponza_buffer,inheritanceInfo);
-    std::future helmet_model_recording=std::async(std::launch::async,&App::RecordDamagedHelmet,this,helmet_buffer,inheritanceInfo);
-    
+    //std::future cube_return=std::async(std::launch::async,&App::RecordCubeSecondaryBuffer,this,cubeBuffer_,inheritanceInfo);
+    //std::future skybox_return=std::async(std::launch::async,&App::RecordSkyboxSecondaryBuffer,this,skyboxBuffer_,inheritanceInfo);
+    //std::future rect_ui_return=std::async(std::launch::async,&App::RecordRectUiSecondaryBuffer,this,Rectui_buffer,inheritanceInfo);
+    //std::future enemy_model_recording=std::async(std::launch::async,&App::RecordEnemySecondaryCommandBuffer,this,enemy_buffer,inheritanceInfo);
+    //std::future fps_model_recording=std::async(std::launch::async,&App::RecordFpsSecondaryCommandBuffer,this,fps_buffer,inheritanceInfo);
+    //std::future backrooms_model_recording=std::async(std::launch::async,&App::RecordBackroomsSecondaryCommandBuffer,this,backrooms_buffer,inheritanceInfo);
+    //std::future sponza_model_recording=std::async(std::launch::async,&App::RecordSponzaSecondaryCommandBuffer,this,sponza_buffer,inheritanceInfo);
+    //std::future helmet_model_recording=std::async(std::launch::async,&App::RecordDamagedHelmet,this,helmet_buffer,inheritanceInfo);
+    std::future kimera_model_recording=std::async(std::launch::async,&App::RecordKimeraSecondaryCommandBuffer,this,kimera_record_bufer,inheritanceInfo);
 
     //wait for the cpu to finish writting commands on these two buffers
-    cube_return.get();
-    skybox_return.get();
-    rect_ui_return.get();
-    enemy_model_recording.get();
-    fps_model_recording.get();
-    backrooms_model_recording.get();
-    sponza_model_recording.get();
-    helmet_model_recording.get();    
+    //cube_return.get();
+    //skybox_return.get();
+    //rect_ui_return.get();
+    //enemy_model_recording.get();
+    //fps_model_recording.get();
+    //backrooms_model_recording.get();
+    //sponza_model_recording.get();
+    //helmet_model_recording.get();   
+    kimera_model_recording.get(); 
 
     //execute all the secondary command buffers inside this main command buffer by the main thread
-    std::array<VkCommandBuffer,8>secondary_buffers={cubeBuffer_,skyboxBuffer_,Rectui_buffer,enemy_buffer,fps_buffer,helmet_buffer,sponza_buffer,backrooms_buffer};
+    std::array<VkCommandBuffer,1>secondary_buffers={kimera_record_bufer};
     vkCmdExecuteCommands(buffer,static_cast<uint32_t>(secondary_buffers.size()),secondary_buffers.data());
 
     vkCmdEndRenderPass(buffer);
 
     vkEndCommandBuffer(buffer);
-/*
+/*  -----------------------------old single threaded code--version_one---------------------------------------
     //binding these below descriptor sets
     std::array<VkDescriptorSet,3>descriptorSets={ //--------------------->set orders
         cube_descriptor_set->get(),uniform_buffer_set->get(),skybox_descriptor_set->get()
@@ -412,6 +443,7 @@ App::App(){
     sponza_command_buffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     damaged_helmet_buffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_fps_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
+    kimera_model_Secondarybuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_ui_secondary_cmdbuffer_handle=std::make_unique<CommandBuffer>(m_logical_device->get(),m_logical_device->getQueueIndex(),MAX_FRAMES_IN_FLIGHT);
     m_sync_objects=std::make_unique<SyncObjects>(MAX_FRAMES_IN_FLIGHT,m_logical_device->get());
     m_Descriptor_Pool=std::make_unique<DescriptorPool>(m_logical_device->get());
@@ -548,6 +580,7 @@ App::App(){
     backrooms_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"backrooms.vert.spv","backrooms.frag.spv",false);
     sponza_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"sponza.vert.spv","sponza.frag.spv",false);
     damaged_helmet_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"damaged_helmet.vert.spv","damaged_helmet.frag.spv",false);
+    kimera_model_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"kimera_model.vert.spv","kimera_model.frag.spv",false);
     rect_ui_pipeline=std::make_unique<GraphicsPipeline>(m_logical_device->get(),m_renderPass->get(),m_pipeline_layout->get(),m_swapchain->getExtent(),"2dui.vert.spv","2dui.frag.spv",false);
     //-------------------------------------------------------------
 
@@ -561,7 +594,7 @@ App::App(){
     sponza_command_buffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
     damaged_helmet_buffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
     m_fps_secondary_cmdbuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
-
+    kimera_model_Secondarybuffer_handle->allocateSecondaryCommandBuffers(MAX_FRAMES_IN_FLIGHT);
     //------------now loading all the gltfmodels vertices(into GPU),indices(into GPU),textures(into VRAM) and descriptors->into their sets-------------
 
 
@@ -588,6 +621,13 @@ App::App(){
                 //---------Damaged_helmet model------------------------------------------------
     damaged_helmet=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/damaged_helmet/scene.gltf",*damaged_helmet_buffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(), m_texture_sampler->get());
     //--------------------------------------------------------------------------------------
+
+    //----------------------------------------------------------------------------------------
+                //---------kimera model-----------------------------------------------
+    kimera_model=std::make_unique<GltfModel>(m_logical_device->get(),m_physical_Device->get(),"./Resources/2022_kimera_evo37/scene.gltf",*kimera_model_Secondarybuffer_handle,m_logical_device->getQueue(),m_Descriptor_Pool->get(),gltf_models_set_layout->get(),m_texture_sampler->get());
+
+    //------------------------------------------------------------------------------
+
     //------------2d layer-----------------------------------------------
     m_app2d_layer=std::make_unique<App2DLayer>(m_logical_device->get(),m_physical_Device->get());
     //----------------------------------------------------------------------------------------------------------------------------
