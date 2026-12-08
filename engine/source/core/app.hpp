@@ -98,6 +98,10 @@ class App{
         std::unique_ptr<CommandBuffer>m_ui_secondary_cmdbuffer_handle;//this is the command buffer on which to be rocorded for the ui
         std::unique_ptr<SyncObjects>m_sync_objects;
         std::unique_ptr<Camera>m_camera;
+        glm::vec4 m_blinn_phong_lightPos{8.0f,2.45f,-7.4f,1.0f}; //w=1.0f means it is a 3d point w=0.0f means it is just a direction vector
+        glm::vec4 m_blinn_phong_lightColor{1.0f,0.95f,0.85f,1.0f}; //warm white light
+        glm::vec4 m_directionLightColor{1.0f,0.98f,0.92f,1.0f};//warm sunlight
+        glm::vec4 m_directionLightDirection{0.9f,-1.0f,-0.35f,0.0f}; //tilted downwards
         void UpdateUniformBuffer(float deltaTime);
         //------------------------
         //std::unique_ptr<Texture_Image>image //to be declared once evry texture image

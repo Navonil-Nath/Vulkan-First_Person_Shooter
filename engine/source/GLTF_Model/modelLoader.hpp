@@ -41,6 +41,9 @@ glm::vec4 baseColorFactor{1.0f};
 
 //these two factors let the renderer know how stronglly to deflect the enviroment map
 //y default it is diffuse
+
+//---------------metallic roughness and roughness factor is required to know how stronglly to reflect light by the surfaces's texture
+//to give realistic results
 float metallicFactor{0.0f};
 float roughnessFactor{1.0f};
 

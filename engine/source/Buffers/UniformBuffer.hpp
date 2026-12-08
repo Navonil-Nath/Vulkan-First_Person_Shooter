@@ -21,20 +21,24 @@ struct UniformBufferObject{
     alignas(16) glm::mat4 view{1.0f};
     alignas(16) glm::mat4 projection{1.0f};
     alignas(16) glm::mat4 MainCameraSpace{1.0f}; //this defines the combined view+projection matrice to save gpu performance beacuse we don't have to seperatelly do view product then product with projection matrice for each of the vertices of the cubemesh or any other model
-    
+    alignas(16) glm::vec4 camera_pos{0.0f};  //the uniform buffer uses the camera position internally for caculating the 
+    //view matrix,but we need the camera position explicitelly for caculating the halfway vector and falser light caculation
 
-    //for the pointlight --we will set the position and direction of the point light later
-    alignas(16) glm::mat4 pointlightView{1.0f};
-    alignas(16) glm::mat4 pointlightProj{1.0f};
-    alignas(16) glm::mat4 pointLightSpace={1.0f};
+
+    //for the Blinn-pointlight --we will set the position and direction of the point light later
+    alignas(16) glm::vec4 blinn_phongPosition{0.0f};  //initial -->no particular direction for the phong light
+    alignas(16) glm::vec4 blinn_phongColor{0.0f};     //initial
+    alignas(16) glm::mat4 pointlightView{1.0f}; //for the shadow calc by the blinn-phong light
+    alignas(16) glm::mat4 pointlightProj{1.0f}; //for the shadow calc by the blinn-phong light
+    alignas(16) glm::mat4 pointLightSpace={1.0f}; //for the shadow calc by the blinn-phong light
     
     //for the directional light
 
-    alignas(16) glm::vec4 dirlightDirection{0.5f,-1.0f,0.5f,0.0f};
-    alignas(16) glm::vec3 dirlightColor{1.0f,1.0f,1.0f};
-    alignas(16) glm::mat4 dirLightView{1.0f};
-    alignas(16) glm::mat4 dirLightProj{1.0f};
-    alignas(16) glm::mat4 dirLightSpace={1.0f};
+    alignas(16) glm::vec4 dirlightDirection{0.0f,0.0f,0.0f,0.0f}; //initial-->it has no particular position the rays comes from infinity,it only has direction (normalised)
+    alignas(16) glm::vec4 dirlightColor{0.0f,0.0f,0.0f,0.0f}; //initial
+    alignas(16) glm::mat4 dirLightView{1.0f}; //for the shadow calc by the Directional light
+    alignas(16) glm::mat4 dirLightProj{1.0f}; //for the shadow calc by the Directional light
+    alignas(16) glm::mat4 dirLightSpace={1.0f}; //for the shadow calc by the Directional light
 
     //for the reflective surface setting up camera positions and matrices
     //for each reflective object their would be 6 directions for the camera to take input wrt to its position

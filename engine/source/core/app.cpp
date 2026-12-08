@@ -10,6 +10,11 @@ void App::UpdateUniformBuffer(float deltaTime){
     VkExtent2D extent=m_swapchain->getExtent();
     float aspectRatio=static_cast<float>(extent.width)/static_cast<float>(extent.height);
     UniformBufferObject ubo{};
+    ubo.camera_pos=glm::vec4(m_camera->getPosition(),1.0f);
+    ubo.blinn_phongColor=m_blinn_phong_lightColor;
+    ubo.dirlightColor=m_directionLightColor;
+    ubo.blinn_phongPosition=m_blinn_phong_lightPos;
+    ubo.dirlightDirection=glm::normalize(m_directionLightDirection);
     ubo.view=m_camera->getViewMatrice();
     ubo.projection=m_camera->getProjectionMatrice(aspectRatio);
     ubo.MainCameraSpace=ubo.projection*ubo.view; //here the order is ext importent as we first perform view then projection for each of the vertices

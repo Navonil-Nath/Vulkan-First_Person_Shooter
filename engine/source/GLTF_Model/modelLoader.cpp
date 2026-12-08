@@ -317,6 +317,8 @@ void GltfModel::Draw(VkCommandBuffer& cmdBuffer,VkPipelineLayout pipelineLayout,
         PushConstantObject pc{};
         pc.model= worldMatrix*primitive.local_node_transform;
         pc.baseColorFactor=primitive.baseColorFactor;
+        pc.metallicFactor=primitive.metallicFactor;
+        pc.roughnessFactor=primitive.roughnessFactor;
 
         vkCmdPushConstants(cmdBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT| VK_SHADER_STAGE_FRAGMENT_BIT,0,sizeof(PushConstantObject),&pc);
 
@@ -368,6 +370,10 @@ void GltfModel::ProcessNode(int nodeId,VkSampler sampler,VkDescriptorSetLayout s
                 if(material.pbrMetallicRoughness.baseColorFactor.size()==4){
                     const auto& color=material.pbrMetallicRoughness.baseColorFactor;
                     to_fill_primitive.baseColorFactor=glm::vec4(color[0],color[1],color[2],color[3]);
+                    //acquiring the model's metallic nature and roughness factor-->they decide how stronglly the surface/texture reflects light
+                    to_fill_primitive.metallicFactor=static_cast<float>(material.pbrMetallicRoughness.metallicFactor);
+                    to_fill_primitive.roughnessFactor=static_cast<float>(material.pbrMetallicRoughness.roughnessFactor);
+
 
                 }
                 albedo_Image_view=getMeshTexture(material.pbrMetallicRoughness.baseColorTexture.index,*model,m_model_textures,albedo_Image_view);

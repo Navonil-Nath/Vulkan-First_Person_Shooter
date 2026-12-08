@@ -1,6 +1,9 @@
 #version 450
 
-layout(location=0) in vec2 fragUv;
+layout(location=0)in vec2 vertexPos;
+layout(location=0)in vec4 textureuv;
+layout(location=0)in vec4 pixelNormal;
+
 layout(location=0) out vec4 outFrag;
 
 
