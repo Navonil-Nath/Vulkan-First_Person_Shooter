@@ -378,7 +378,7 @@ void GltfModel::ProcessNode(int nodeId,VkSampler sampler,VkDescriptorSetLayout s
                 }
                 albedo_Image_view=getMeshTexture(material.pbrMetallicRoughness.baseColorTexture.index,*model,m_model_textures,albedo_Image_view);
                 normal_image_view=getMeshTexture(material.normalTexture.index,*model,m_model_textures,normal_image_view);
-                metallic_image_view=getMeshTexture(material.pbrMetallicRoughness.metallicRoughnessTexture.index,*model,m_model_textures,albedo_Image_view);
+                metallic_image_view=getMeshTexture(material.pbrMetallicRoughness.metallicRoughnessTexture.index,*model,m_model_textures,metallic_image_view);
 
             }   
 

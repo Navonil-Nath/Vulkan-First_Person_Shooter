@@ -19,6 +19,26 @@ layout(push_constant) uniform PushConstantObject{
     vec4 baseColorFactor;
 
 }pc;
+//including the model's textures 
+layout(set=3,binding=2) uniform sampler2D metalliImage;
+layout(set=3,binding=1) uniform sampler2d normal2Dtext;
+
+layout(set=1,binding=0)uniform uniformBufferObject{
+    mat4 view;
+    mat4 projection;
+    mat4 MainCameraSpace;
+    vec4 camera_pos; 
+    vec4 blinn_phongPosition;  
+    vec4 blinn_phongColor;   
+    mat4 pointlightView; 
+    mat4 pointlightProj; 
+    mat4 pointLightSpace; 
+    vec4 dirlightDirection; 
+    vec4 dirlightColor; 
+    mat4 dirLightView; 
+    mat4 dirLightProj; 
+    mat4 dirLightSpace;
+}ubo;
 
 void main(){
     vec4 tex_color=texture(albedoTexture,fragUv)*pc.baseColorFactor;

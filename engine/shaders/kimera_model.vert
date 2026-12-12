@@ -36,8 +36,8 @@ void  main(){
     vec4 vertexWorlPos=pc.model*vec4(inPosition,1.0); 
     vertexPos=vertexWorlPos.xyzw;
     textureuv=inUv;
-    pixelNormal=mat4(transpose(inverse(pc.model)))*vec4(inNormal,1.0f); //the gpu state function then replaces the pixelNormal vector with the vector of each pixels standardised notmal value whose magnitude is <1 for each pixels
-
+    pixelNormal=mat4(transpose(inverse(pc.model)))*vec4(inNormal,0.0f); //the gpu state function then replaces the pixelNormal vector with the vector of each pixels standardised notmal value whose magnitude is <1 for each pixels
+    //0.0f bacuse normal is a direction not a point in 3D space
     gl_Position=ubo.MainCameraSpace*vertexWorlPos; //this is the clipspace vertex position of each mesh
 
 
