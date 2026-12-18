@@ -3,7 +3,7 @@ layout(location=0)in vec3 inPosition;
 layout(location=1)in vec3 inNormal;
 layout(location=2)in vec2 inUv;
 
-//now we need to knw each of the pixels position for that we need vectors for the following
+//now we need to know each of the pixels position for that we need vectors for the following
 //1. containig all the vertexe's positions
 layout(location=0)out vec4 vertexPos;
 //2. each of the uv to each vetexe's positions

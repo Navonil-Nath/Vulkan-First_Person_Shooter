@@ -1,8 +1,8 @@
 #version 450
 
-layout(location=0)in vec2 vertexPos;
-layout(location=0)in vec4 textureuv;
-layout(location=0)in vec4 pixelNormal;
+layout(location=0)in vec4 vertexPos;
+layout(location=1)in vec2 textureuv;
+layout(location=2)in vec4 pixelNormal;
 
 layout(location=0) out vec4 outFrag;
 
@@ -21,7 +21,7 @@ layout(push_constant) uniform PushConstantObject{
 }pc;
 //including the model's textures 
 layout(set=3,binding=2) uniform sampler2D metalliImage;
-layout(set=3,binding=1) uniform sampler2d normal2Dtext;
+layout(set=3,binding=1) uniform sampler2D normal2Dtext;
 
 layout(set=1,binding=0)uniform uniformBufferObject{
     mat4 view;
@@ -41,7 +41,7 @@ layout(set=1,binding=0)uniform uniformBufferObject{
 }ubo;
 
 void main(){
-    vec4 tex_color=texture(albedoTexture,fragUv)*pc.baseColorFactor;
+    vec4 tex_color=texture(albedoTexture,textureuv)*pc.baseColorFactor;
     //now we would ignore those textures which has opacity less than 0.5
     if(tex_color.a<0.005){
         discard;
